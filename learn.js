@@ -2,7 +2,7 @@
 export const GAPS = [1, 2, 5, 12, 30, 60, 120];
 export const CAP = 15, HEAVY = 30;
 export const today = (d = new Date()) => Math.floor((d.getTime() - d.getTimezoneOffset() * 6e4) / 864e5);
-export const fresh = () => ({ v: 1, cur: 1, goal: 1, when: '', a: {}, days: {}, rev: 0, hard: 0, gems: [], ready: false });
+export const fresh = () => ({ v: 1, cur: 1, goal: 1, when: '', size: 1, a: {}, days: {}, rev: 0, hard: 0, gems: [], ready: false });
 
 // b: how firm (index in GAPS), l: last recited, d: due. g: 2 firm, 1 hesitated, 0 forgot.
 export function grade(x, g, day) {
@@ -49,22 +49,24 @@ export function meaning(Q, c, i, r = Math.random) {
 export const dayCount = S => Object.keys(S.days).length;
 export const total = S => Object.keys(S.a).length;
 export const surahs = (S, Q, ORDER) => ORDER.filter(c => done(S, c, Q)).length;
+const have = (S, c, Q) => [known(S, c, Q).filter(Boolean).length, Q[c].a.length];
+// Each gem says how far along it is: [have, need].
 export const GEMS = [
-  ['irtaq', 'أول آية', (S) => total(S) >= 1],
-  ['ajran', 'أول تعثّر', (S) => S.hard >= 1],
-  ['khayr', 'أول سورة', (S, Q, O) => surahs(S, Q, O) >= 1],
-  ['dawam', 'ثلاثة أيام من الورد', (S) => dayCount(S) >= 3],
-  ['fatiha', 'سورة الفاتحة', (S, Q) => done(S, 1, Q)],
-  ['taahud', 'عشر مراجعات', (S) => S.rev >= 10],
-  ['muawwidhat', 'المعوذتان', (S, Q) => done(S, 113, Q) && done(S, 114, Q)],
-  ['thuluth', 'سورة الإخلاص', (S, Q) => done(S, 112, Q)],
-  ['utrujja', 'سبعة أيام من الورد', (S) => dayCount(S) >= 7],
-  ['harf', 'أربعون آية', (S) => total(S) >= 40],
-  ['raf', 'عشر سور', (S, Q, O) => surahs(S, Q, O) >= 10],
-  ['shafi', 'مئتا آية', (S) => total(S) >= 200],
-  ['sakina', 'جزء عمّ كاملًا', (S, Q, O) => surahs(S, Q, O) === O.length],
+  ['irtaq', 'أول آية', S => [total(S), 1]],
+  ['ajran', 'أول تعثّر', S => [S.hard, 1]],
+  ['khayr', 'أول سورة', (S, Q, O) => [surahs(S, Q, O), 1]],
+  ['dawam', 'ثلاثة أيام من الورد', S => [dayCount(S), 3]],
+  ['fatiha', 'سورة الفاتحة', (S, Q) => have(S, 1, Q)],
+  ['taahud', 'عشر مراجعات', S => [S.rev, 10]],
+  ['muawwidhat', 'المعوذتان', (S, Q) => [113, 114].map(c => have(S, c, Q)).reduce((a, b) => [a[0] + b[0], a[1] + b[1]])],
+  ['thuluth', 'سورة الإخلاص', (S, Q) => have(S, 112, Q)],
+  ['utrujja', 'سبعة أيام من الورد', S => [dayCount(S), 7]],
+  ['harf', 'أربعون آية', S => [total(S), 40]],
+  ['raf', 'عشر سور', (S, Q, O) => [surahs(S, Q, O), 10]],
+  ['shafi', 'مئتا آية', S => [total(S), 200]],
+  ['sakina', 'جزء عمّ كاملًا', (S, Q, O) => [surahs(S, Q, O), O.length]],
 ];
-export const nextGem = (S, Q, O) => GEMS.find(([k, , f]) => !S.gems.includes(k) && f(S, Q, O))?.[0];
+export const nextGem = (S, Q, O) => GEMS.find(([k, , f]) => { const [h, n] = f(S, Q, O); return !S.gems.includes(k) && h >= n; })?.[0];
 
 // Only known fields in known shapes get in, from this phone or from a saved copy.
 export function clean(x, Q, ORDER) {
@@ -72,7 +74,7 @@ export function clean(x, Q, ORDER) {
   if (!x || typeof x !== 'object') return o;
   for (const c of ORDER) Q[c].a.forEach((_, i) => { const k = `${c}:${i}`, e = x.a?.[k]; if (e && [e.l, e.d].every(n => int(n, 1, 99999, 0)) && e.d > e.l) o.a[k] = { b: int(e.b, 0, GAPS.length - 1, 0), l: e.l, d: e.d }; });
   for (const [k, v] of Object.entries(x.days || {})) if (/^\d{5}$/.test(k) && Array.isArray(v)) o.days[k] = [int(v[0], 0, 999, 0), int(v[1], 0, 9999, 0)];
-  o.cur = ORDER.includes(x.cur) ? x.cur : 1; o.goal = int(x.goal, 1, 5, 1); o.rev = int(x.rev, 0, 1e7, 0); o.hard = int(x.hard, 0, 1e7, 0);
+  o.cur = ORDER.includes(x.cur) ? x.cur : 1; o.goal = int(x.goal, 1, 5, 1); o.size = int(x.size, 1, 3, 1); o.rev = int(x.rev, 0, 1e7, 0); o.hard = int(x.hard, 0, 1e7, 0);
   o.when = typeof x.when === 'string' && /^[a-z]{0,8}$/.test(x.when) ? x.when : ''; o.ready = x.ready === true;
   o.gems = GEMS.map(g => g[0]).filter(k => Array.isArray(x.gems) && x.gems.includes(k));
   return o;

@@ -17,6 +17,12 @@ The name comes from the hadith «يُقال لصاحب القرآن اقرأ و�
 | A forgotten ayah is heard and tried again at once | Mistakes teach, they do not punish |
 | Days kept never go back to zero | Steadiness without guilt |
 
+## Look and motion
+- Two colours only, a deep green and a pale green. Everything else is one fading into the other, so full strength always marks what matters now.
+- Motion answers a touch or shows a change: rungs tremble like strings when stroked, words light up with the recitation, the chosen word travels to its place, veils lift under a sweeping finger, the ladder moves down a rung as you climb. The device's reduced motion setting is respected.
+- The daily wird opens with a held button: stop, intend, begin.
+- Ayah size can be changed in Settings.
+
 ## Rewards and adab
 - Rewards are petals, rungs and sourced hadiths. No points, no ranking, no chance-based prizes. The app says plainly that reward is with Allah alone.
 - The ayah on screen always stays in its true order; a wrong word is never placed in it.
@@ -34,6 +40,6 @@ The name comes from the hadith «يُقال لصاحب القرآن اقرأ و�
 Progress stays in the browser. The page's security policy allows one outside address, the recitation host. Save a copy from Settings now and then.
 
 ## Files
-`app.js` screens · `learn.js` learning logic · `quran.js` text, meaning and timings (generated) · `hadith.js` (generated) · `sw.js` offline use. Bump the version in `sw.js` when files are added. `tests/build-data.mjs` is the script that generated the data.
+`app.js` screens · `motion.js` animations · `learn.js` learning logic · `quran.js` text, meaning and timings (generated) · `hadith.js` (generated) · `sw.js` offline use. Bump the version in `sw.js` when files are added. `tests/build-data.mjs` is the script that generated the data.
 
 Tests: `node --test "tests/*.test.mjs"`
