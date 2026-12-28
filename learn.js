@@ -1,8 +1,9 @@
 // Learning logic only: no screen, no storage. Days are whole numbers in local time.
+import { cleanFeats } from './cheer.js';
 export const GAPS = [1, 2, 5, 12, 30, 60, 120];
-export const CAP = 15, HEAVY = 30;
+export const CAP = 15, KID_CAP = 10, HEAVY = 30;
 export const today = (d = new Date()) => Math.floor((d.getTime() - d.getTimezoneOffset() * 6e4) / 864e5);
-export const fresh = () => ({ v: 1, cur: 1, goal: 1, when: '', size: 1, a: {}, days: {}, rev: 0, hard: 0, gems: [], ready: false });
+export const fresh = () => ({ v: 1, cur: 1, goal: 1, when: '', size: 1, a: {}, days: {}, rev: 0, hard: 0, gems: [], feats: [], kid: false, good: 0, goodDay: 0, ready: false });
 
 // b: how firm (index in GAPS), l: last recited, d: due. g: 2 firm, 1 hesitated, 0 forgot.
 export function grade(x, g, day) {
@@ -24,18 +25,18 @@ export const nextNew = (S, Q, ORDER, n) => {
   return out;
 };
 export function plan(S, Q, ORDER, day, extra = false) {
-  const all = due(S, day), learnt = S.days[day]?.[0] || 0;
+  const all = due(S, day), cap = S.kid ? KID_CAP : CAP, learnt = S.days[day]?.[0] || 0;
   const n = extra ? 1 : all.length > HEAVY ? 0 : Math.max(0, S.goal - learnt);
-  return { review: all.slice(0, CAP), left: Math.max(0, all.length - CAP), fresh: nextNew(S, Q, ORDER, n) };
+  return { review: all.slice(0, cap), left: Math.max(0, all.length - cap), fresh: nextNew(S, Q, ORDER, n) };
 }
 export const bare = s => s.replace(/[^\u0621-\u064A\u0671]/g, '').replace(/[أإآٱ]/g, 'ا');
 const shuffle = (a, r) => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 // Which words to ask for: at most five, spread over the ayah.
 export const asks = n => n <= 5 ? Array.from({ length: n }, (_, i) => i) : Array.from({ length: 5 }, (_, i) => Math.round((i + 1) * (n - 1) / 5));
-export function choices(Q, c, i, w, r = Math.random) {
+export function choices(Q, c, i, w, r = Math.random, n = 3) {
   const words = Q[c].a[i].w.split('|'), right = words[w], seen = new Set([bare(right)]), out = [];
   const pool = [...shuffle(words, r), ...shuffle(Q[c].a.flatMap(x => x.w.split('|')), r), ...shuffle(Q[1].a.flatMap(x => x.w.split('|')), r)];
-  for (const x of pool) { if (out.length === 2) break; if (!seen.has(bare(x))) { seen.add(bare(x)); out.push(x); } }
+  for (const x of pool) { if (out.length === n - 1) break; if (!seen.has(bare(x))) { seen.add(bare(x)); out.push(x); } }
   return shuffle([right, ...out], r);
 }
 // Meaning question. The tafsir may cover neighbouring ayahs together, so those are never offered as wrong answers.
@@ -46,6 +47,19 @@ export function meaning(Q, c, i, r = Math.random) {
   for (const j of shuffle(a.map((_, j) => j).filter(j => j !== i && a[j].m !== me.m), r)) { if (out.length === 2) break; const k = bare(a[j].w); if (!seen.has(k)) { seen.add(k); out.push(j); } }
   return out.length === 2 ? shuffle([i, ...out], r) : null;
 }
+// What comes after this ayah? None when the ayah repeats in its surah, since it would then have two answers.
+export function following(Q, c, i, r = Math.random) {
+  const a = Q[c].a; if (i > a.length - 2 || a.filter(x => bare(x.w) === bare(a[i].w)).length > 1) return null;
+  const seen = new Set([bare(a[i].w), bare(a[i + 1].w)]), out = [];
+  for (const j of shuffle(a.map((_, j) => j), r)) { if (out.length === 2) break; const k = bare(a[j].w); if (!seen.has(k)) { seen.add(k); out.push(j); } }
+  return out.length === 2 ? shuffle([i + 1, ...out], r) : null;
+}
+// Which word was heard? Three words of the same ayah that differ in their letters, and that occur in it once.
+export function heard(Q, c, i, r = Math.random, n = 3) {
+  const w = Q[c].a[i].w.split('|'), b = w.map(bare), once = shuffle(w.map((_, j) => j).filter(j => b[j].length > 2 && b.filter(x => x === b[j]).length === 1), r).slice(0, n);
+  return once.length === n ? { right: once[0], all: shuffle(once, r) } : null;
+}
+export const firmness = (S, c, Q) => { const v = Q[c].a.map((_, i) => S.a[`${c}:${i}`]).filter(Boolean); return v.length ? v.reduce((t, x) => t + x.b, 0) / v.length : 0; };
 export const dayCount = S => Object.keys(S.days).length;
 export const total = S => Object.keys(S.a).length;
 export const surahs = (S, Q, ORDER) => ORDER.filter(c => done(S, c, Q)).length;
@@ -76,6 +90,7 @@ export function clean(x, Q, ORDER) {
   for (const [k, v] of Object.entries(x.days || {})) if (/^\d{5}$/.test(k) && Array.isArray(v)) o.days[k] = [int(v[0], 0, 999, 0), int(v[1], 0, 9999, 0)];
   o.cur = ORDER.includes(x.cur) ? x.cur : 1; o.goal = int(x.goal, 1, 5, 1); o.size = int(x.size, 1, 3, 1); o.rev = int(x.rev, 0, 1e7, 0); o.hard = int(x.hard, 0, 1e7, 0);
   o.when = typeof x.when === 'string' && /^[a-z]{0,8}$/.test(x.when) ? x.when : ''; o.ready = x.ready === true;
+  o.kid = x.kid === true; o.good = int(x.good, 0, 1e6, 0); o.goodDay = int(x.goodDay, 0, 99999, 0); o.feats = cleanFeats(x.feats);
   o.gems = GEMS.map(g => g[0]).filter(k => Array.isArray(x.gems) && x.gems.includes(k));
   return o;
 }

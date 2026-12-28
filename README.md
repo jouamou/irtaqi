@@ -10,6 +10,10 @@ The name comes from the hadith «يُقال لصاحب القرآن اقرأ و�
 | In the app | Idea behind it |
 | --- | --- |
 | Listen, read with words veiled, choose the next word, recite from memory | Support fades until recall is unaided |
+| The lamp, the word you heard, finish after the sheikh, what comes next, which ayah means this | The same ayah met in different ways is remembered better, and no two days feel alike |
+| A flower that opens while you recite aloud | Saying it aloud fixes it better than reading in silence |
+| One small mission a day, away from the screen | What is learnt gets used: in prayer, with family |
+| «Two ayahs left», the nearest marks, the first word of tomorrow's ayah | A close end and an open question both bring people back |
 | Rungs sag as a review comes due, and tighten once recited | Spaced repetition (1, 2, 5, 12, 30, 60, 120 days), after «تعاهدوا القرآن» |
 | «What do you already know?» at the start | Nobody starts from zero |
 | A wird tied to a prayer | A habit holds better on a fixed anchor |
@@ -20,11 +24,16 @@ The name comes from the hadith «يُقال لصاحب القرآن اقرأ و�
 ## Look and motion
 - Two colours only, a deep green and a pale green. Everything else is one fading into the other, so full strength always marks what matters now.
 - Motion answers a touch or shows a change: rungs tremble like strings when stroked, words light up with the recitation, the chosen word travels to its place, veils lift under a sweeping finger, the ladder moves down a rung as you climb. The device's reduced motion setting is respected.
+- The garden: every surah is a flower. The stem rises with the ayahs learnt, the leaves show how firm they are, and it leans when a review is due.
+- Celebrations are kept for real marks: a finished surah, 10, 25, 50 ayahs, 3, 7, 14 days. Petals can be thrown and pushed by hand, and are cleared before the next ayah is read.
 - The daily wird opens with a held button: stop, intend, begin.
 - Ayah size can be changed in Settings.
 
+## Children and families
+Several learners can share one device, each with their own ladder and garden, and one shared total for the home. Learners are never ranked. A child gets larger text, shorter reviews, two choices instead of three, and hears each word they choose.
+
 ## Rewards and adab
-- Rewards are petals, rungs and sourced hadiths. No points, no ranking, no chance-based prizes. The app says plainly that reward is with Allah alone.
+- Rewards are petals, rungs, flowers and sourced hadiths. Praise is for effort. No points, no ranking, no chance-based prizes. The app says plainly that reward is with Allah alone.
 - The ayah on screen always stays in its true order; a wrong word is never placed in it.
 - No music, no sound effects, no pictures of living beings.
 - It helps memorisation and does not replace reciting to a qualified teacher.
@@ -37,9 +46,9 @@ The name comes from the hadith «يُقال لصاحب القرآن اقرأ و�
 - Fonts: Readex Pro and Amiri Quran (SIL Open Font License).
 
 ## Privacy
-Progress stays in the browser. The page's security policy allows one outside address, the recitation host. Save a copy from Settings now and then.
+Progress and learners' names stay in the browser. The voice flower asks for the microphone only when touched, measures loudness only, records nothing, and does not judge the recitation. The page's security policy allows one outside address, the recitation host. Save a copy from Settings now and then.
 
 ## Files
-`app.js` screens · `motion.js` animations · `learn.js` learning logic · `quran.js` text, meaning and timings (generated) · `hadith.js` (generated) · `sw.js` offline use. Bump the version in `sw.js` when files are added. `tests/build-data.mjs` is the script that generated the data.
+`app.js` screens · `motion.js` animations · `cheer.js` praise, milestones and missions · `learn.js` learning logic · `quran.js` text, meaning and timings (generated) · `hadith.js` (generated) · `sw.js` offline use. Bump the version in `sw.js` when files are added. `tests/build-data.mjs` is the script that generated the data.
 
 Tests: `node --test "tests/*.test.mjs"`

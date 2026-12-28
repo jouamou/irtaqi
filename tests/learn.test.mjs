@@ -1,4 +1,4 @@
-import test from 'node:test'; import assert from 'node:assert/strict';
+import test from 'node:test'; import assert from 'node:assert/strict'; import * as C from '../cheer.js';
 import { Q, ORDER } from '../quran.js'; import { HADITH } from '../hadith.js'; import * as L from '../learn.js';
 test('data: 38 surahs, 571 ayahs, every word timed in order', () => {
   assert.equal(ORDER.length, 38); let n = 0;
@@ -28,3 +28,18 @@ test('clean drops junk and keeps good entries', () => {
   assert.deepEqual(L.clean(null, Q, ORDER), L.fresh());
 });
 test('gems come one by one', () => { const S = L.fresh(); assert.equal(L.nextGem(S, Q, ORDER), undefined); S.a['1:0'] = L.grade(null, 2, 1); assert.equal(L.nextGem(S, Q, ORDER), 'irtaq'); });
+test('what comes next: the true next ayah is always there, once', () => { let n = 0; for (const c of ORDER) Q[c].a.forEach((a, i) => { const o = L.following(Q, c, i); if (o) { n++; assert.equal(o.filter(j => j === i + 1).length, 1); assert.ok(!o.includes(i)); assert.equal(new Set(o.map(j => L.bare(Q[c].a[j].w))).size, 3); } }); assert.ok(n > 400, String(n)); });
+test('heard word: options differ and come from the ayah', () => { let n = 0; for (const c of ORDER) Q[c].a.forEach((a, i) => { const o = L.heard(Q, c, i); if (o) { n++; const w = a.w.split('|'); assert.ok(o.all.includes(o.right)); assert.equal(new Set(o.all.map(j => L.bare(w[j]))).size, 3); } }); assert.ok(n > 350, String(n)); });
+test('two choices for children, right word once', () => { const w = Q[1].a[0].w.split('|'); w.forEach((x, j) => { const o = L.choices(Q, 1, 0, j, Math.random, 2); assert.equal(o.length, 2); assert.equal(o.filter(y => y === x).length, 1); }); });
+test('a child at one ayah a day finishes, with short sessions and no pile-up', () => {
+  const S = L.fresh(); S.kid = true; let day = 20000, left = 0;
+  for (; L.total(S) < 571 && day < 21500; day++) { const p = L.plan(S, Q, ORDER, day); assert.ok(p.review.length <= L.KID_CAP); left = Math.max(left, p.left); p.review.forEach(k => S.a[k] = L.grade(S.a[k], 2, day)); p.fresh.forEach(([c, i]) => S.a[`${c}:${i}`] = L.grade(null, 2, day)); S.days[day] = [p.fresh.length, p.review.length]; }
+  assert.equal(L.total(S), 571); assert.ok(left <= L.HEAVY); console.log('child: days', day - 20000, 'most left over', left);
+});
+test('each milestone is celebrated once, the biggest first', () => {
+  const S = L.fresh(); assert.deepEqual(C.reached(S), { ayahs: 0, days: 0 });
+  Q[78].a.slice(0, 26).forEach((_, i) => S.a[`78:${i}`] = L.grade(null, 2, 1)); [1, 2, 3].forEach(d => S.days[d] = [1, 0]);
+  assert.deepEqual(C.reached(S), { ayahs: 25, days: 3 }); C.mark(S); assert.deepEqual(C.reached(S), { ayahs: 0, days: 0 }); assert.deepEqual(S.feats, ['a10', 'a25', 'd3']);
+  assert.deepEqual(L.clean({ feats: ['a10', '<b>'], kid: true, good: 4 }, Q, ORDER).feats, ['a10']);
+});
+test('missions exist for every day', () => { for (let d = 0; d < 30; d++) for (const k of [true, false]) { const m = C.mission(d, k, 'الفيل'); assert.ok(m.length > 10 && !m.includes('{')); } });
