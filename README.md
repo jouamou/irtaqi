@@ -10,7 +10,8 @@ The name comes from the hadith «يُقال لصاحب القرآن اقرأ و�
 | In the app | Idea behind it |
 | --- | --- |
 | Listen, read with words veiled, choose the next word, recite from memory | Support fades until recall is unaided |
-| The lamp, the word you heard, finish after the sheikh, what comes next, which ayah means this | The same ayah met in different ways is remembered better, and no two days feel alike |
+| Twelve or so games drawn at random: the lamp, the word you heard, where the sheikh stopped, the missing word, first letters, vanishing words and more | The same ayah met in different ways is remembered better, and not knowing what comes next keeps attention fresh. The order stays gentle to hard |
+| «أحفظها» on every ayah, and revising any ayah or surah at any time | No time spent on what is already known, and the learner stays in charge |
 | A flower that opens while you recite aloud | Saying it aloud fixes it better than reading in silence |
 | One small mission a day, away from the screen | What is learnt gets used: in prayer, with family |
 | «Two ayahs left», the nearest marks, the first word of tomorrow's ayah | A close end and an open question both bring people back |

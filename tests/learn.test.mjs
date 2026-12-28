@@ -43,3 +43,9 @@ test('each milestone is celebrated once, the biggest first', () => {
   assert.deepEqual(L.clean({ feats: ['a10', '<b>'], kid: true, good: 4 }, Q, ORDER).feats, ['a10']);
 });
 test('missions exist for every day', () => { for (let d = 0; d < 30; d++) for (const k of [true, false]) { const m = C.mission(d, k, 'الفيل'); assert.ok(m.length > 10 && !m.includes('{')); } });
+test('games vary, fit the ayah, go from gentle to hard and avoid the last ones', () => {
+  const gentle = ['veil', 'lamp', 'ear', 'stop'], seen = new Set(), S = L.fresh(); let same = 0, prev = '';
+  for (let x = 0; x < 600; x++) { const g = L.draw(8, { lately: S.lately }); assert.ok(g.length >= 2 && g.length <= 3); assert.equal(new Set(g).size, g.length); const h = g.map(y => gentle.includes(y)); assert.deepEqual(h, [...h].sort((a, b) => b - a)); assert.ok(!S.lately.includes(g[0])); same += g.join() === prev; prev = g.join(); seen.add(prev); L.remember(S, g); assert.ok(S.lately.length <= 4); }
+  assert.equal(same, 0); assert.ok(seen.size > 40, String(seen.size)); assert.deepEqual(L.draw(1), []); assert.deepEqual(L.draw(2), ['fill']); for (let x = 0; x < 99; x++) assert.ok(!L.draw(9, { kid: true }).includes('veil2'));
+  assert.deepEqual(L.clean({ lately: ['ear', '<b>'] }, Q, ORDER).lately, ['ear']);
+});

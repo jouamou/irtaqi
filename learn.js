@@ -3,7 +3,7 @@ import { cleanFeats } from './cheer.js';
 export const GAPS = [1, 2, 5, 12, 30, 60, 120];
 export const CAP = 15, KID_CAP = 10, HEAVY = 30;
 export const today = (d = new Date()) => Math.floor((d.getTime() - d.getTimezoneOffset() * 6e4) / 864e5);
-export const fresh = () => ({ v: 1, cur: 1, goal: 1, when: '', size: 1, a: {}, days: {}, rev: 0, hard: 0, gems: [], feats: [], kid: false, good: 0, goodDay: 0, ready: false });
+export const fresh = () => ({ v: 1, cur: 1, goal: 1, when: '', size: 1, a: {}, days: {}, rev: 0, hard: 0, gems: [], feats: [], kid: false, good: 0, goodDay: 0, lately: [], ready: false });
 
 // b: how firm (index in GAPS), l: last recited, d: due. g: 2 firm, 1 hesitated, 0 forgot.
 export function grade(x, g, day) {
@@ -59,6 +59,15 @@ export function heard(Q, c, i, r = Math.random, n = 3) {
   const w = Q[c].a[i].w.split('|'), b = w.map(bare), once = shuffle(w.map((_, j) => j).filter(j => b[j].length > 2 && b.filter(x => x === b[j]).length === 1), r).slice(0, n);
   return once.length === n ? { right: once[0], all: shuffle(once, r) } : null;
 }
+// Games for one ayah, drawn at random: gentle ones first, harder ones after. Those met lately wait their turn.
+const GENTLE = { veil: 3, lamp: 4, ear: 3, stop: 4 }, HARD = { fill: 2, gap: 3, letters: 3, vanish: 4, veil2: 4 };
+export const GAMES = [...Object.keys(GENTLE), ...Object.keys(HARD)];
+export function draw(n, { heard = true, kid = false, lately = [], r = Math.random } = {}) {
+  const pool = o => { const a = shuffle(Object.keys(o).filter(g => n >= o[g] && (g !== 'ear' || heard) && !(kid && g === 'veil2')), r); return [...a.filter(g => !lately.includes(g)), ...a.filter(g => lately.includes(g))]; };
+  const a = pool(GENTLE), b = pool(HARD), third = !kid && n > 4 && r() < .6, more = third && r() < .5;
+  return [...a.slice(0, third && more ? 2 : 1), ...b.slice(0, third && !more ? 2 : 1)];
+}
+export const remember = (S, g) => { S.lately = [...S.lately, ...g].slice(-4); };
 export const firmness = (S, c, Q) => { const v = Q[c].a.map((_, i) => S.a[`${c}:${i}`]).filter(Boolean); return v.length ? v.reduce((t, x) => t + x.b, 0) / v.length : 0; };
 export const dayCount = S => Object.keys(S.days).length;
 export const total = S => Object.keys(S.a).length;
@@ -90,7 +99,7 @@ export function clean(x, Q, ORDER) {
   for (const [k, v] of Object.entries(x.days || {})) if (/^\d{5}$/.test(k) && Array.isArray(v)) o.days[k] = [int(v[0], 0, 999, 0), int(v[1], 0, 9999, 0)];
   o.cur = ORDER.includes(x.cur) ? x.cur : 1; o.goal = int(x.goal, 1, 5, 1); o.size = int(x.size, 1, 3, 1); o.rev = int(x.rev, 0, 1e7, 0); o.hard = int(x.hard, 0, 1e7, 0);
   o.when = typeof x.when === 'string' && /^[a-z]{0,8}$/.test(x.when) ? x.when : ''; o.ready = x.ready === true;
-  o.kid = x.kid === true; o.good = int(x.good, 0, 1e6, 0); o.goodDay = int(x.goodDay, 0, 99999, 0); o.feats = cleanFeats(x.feats);
+  o.kid = x.kid === true; o.good = int(x.good, 0, 1e6, 0); o.goodDay = int(x.goodDay, 0, 99999, 0); o.feats = cleanFeats(x.feats); o.lately = (Array.isArray(x.lately) ? x.lately : []).filter(g => GAMES.includes(g)).slice(-4);
   o.gems = GEMS.map(g => g[0]).filter(k => Array.isArray(x.gems) && x.gems.includes(k));
   return o;
 }
