@@ -1,0 +1,79 @@
+// Learning logic only: no screen, no storage. Days are whole numbers in local time.
+export const GAPS = [1, 2, 5, 12, 30, 60, 120];
+export const CAP = 15, HEAVY = 30;
+export const today = (d = new Date()) => Math.floor((d.getTime() - d.getTimezoneOffset() * 6e4) / 864e5);
+export const fresh = () => ({ v: 1, cur: 1, goal: 1, when: '', a: {}, days: {}, rev: 0, hard: 0, gems: [], ready: false });
+
+// b: how firm (index in GAPS), l: last recited, d: due. g: 2 firm, 1 hesitated, 0 forgot.
+export function grade(x, g, day) {
+  if (!x) return { b: 0, l: day, d: day + 1 };
+  const b = g === 2 ? Math.min(x.b + 1, GAPS.length - 1) : g === 1 ? x.b : 0;
+  return { b, l: day, d: day + (g === 1 ? Math.ceil(GAPS[b] / 2) : GAPS[b]) };
+}
+// 0 = taut rope, 1 = due, a little more when late.
+export const slack = (x, day) => Math.max(0, Math.min(1.5, (day - x.l) / Math.max(1, x.d - x.l)));
+export const due = (S, day) => Object.keys(S.a).filter(k => S.a[k].d <= day).sort((p, q) => slack(S.a[q], day) - slack(S.a[p], day) || S.a[p].d - S.a[q].d);
+export const known = (S, c, Q) => Q[c].a.map((_, i) => !!S.a[`${c}:${i}`]);
+export const done = (S, c, Q) => known(S, c, Q).every(Boolean);
+export const nextNew = (S, Q, ORDER, n) => {
+  const out = [], from = ORDER.indexOf(S.cur);
+  for (const c of [...ORDER.slice(from), ...ORDER.slice(0, from)]) {
+    known(S, c, Q).forEach((k, i) => { if (!k && out.length < n) out.push([c, i]); });
+    if (out.length) break; // one surah at a time
+  }
+  return out;
+};
+export function plan(S, Q, ORDER, day, extra = false) {
+  const all = due(S, day), learnt = S.days[day]?.[0] || 0;
+  const n = extra ? 1 : all.length > HEAVY ? 0 : Math.max(0, S.goal - learnt);
+  return { review: all.slice(0, CAP), left: Math.max(0, all.length - CAP), fresh: nextNew(S, Q, ORDER, n) };
+}
+export const bare = s => s.replace(/[^\u0621-\u064A\u0671]/g, '').replace(/[أإآٱ]/g, 'ا');
+const shuffle = (a, r) => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+// Which words to ask for: at most five, spread over the ayah.
+export const asks = n => n <= 5 ? Array.from({ length: n }, (_, i) => i) : Array.from({ length: 5 }, (_, i) => Math.round((i + 1) * (n - 1) / 5));
+export function choices(Q, c, i, w, r = Math.random) {
+  const words = Q[c].a[i].w.split('|'), right = words[w], seen = new Set([bare(right)]), out = [];
+  const pool = [...shuffle(words, r), ...shuffle(Q[c].a.flatMap(x => x.w.split('|')), r), ...shuffle(Q[1].a.flatMap(x => x.w.split('|')), r)];
+  for (const x of pool) { if (out.length === 2) break; if (!seen.has(bare(x))) { seen.add(bare(x)); out.push(x); } }
+  return shuffle([right, ...out], r);
+}
+// Meaning question. The tafsir may cover neighbouring ayahs together, so those are never offered as wrong answers.
+export function meaning(Q, c, i, r = Math.random) {
+  const a = Q[c].a, me = a[i];
+  if (a.filter(x => bare(x.w) === bare(me.w)).length > 1) return null;
+  const seen = new Set([bare(me.w)]), out = [];
+  for (const j of shuffle(a.map((_, j) => j).filter(j => j !== i && a[j].m !== me.m), r)) { if (out.length === 2) break; const k = bare(a[j].w); if (!seen.has(k)) { seen.add(k); out.push(j); } }
+  return out.length === 2 ? shuffle([i, ...out], r) : null;
+}
+export const dayCount = S => Object.keys(S.days).length;
+export const total = S => Object.keys(S.a).length;
+export const surahs = (S, Q, ORDER) => ORDER.filter(c => done(S, c, Q)).length;
+export const GEMS = [
+  ['irtaq', 'أول آية', (S) => total(S) >= 1],
+  ['ajran', 'أول تعثّر', (S) => S.hard >= 1],
+  ['khayr', 'أول سورة', (S, Q, O) => surahs(S, Q, O) >= 1],
+  ['dawam', 'ثلاثة أيام من الورد', (S) => dayCount(S) >= 3],
+  ['fatiha', 'سورة الفاتحة', (S, Q) => done(S, 1, Q)],
+  ['taahud', 'عشر مراجعات', (S) => S.rev >= 10],
+  ['muawwidhat', 'المعوذتان', (S, Q) => done(S, 113, Q) && done(S, 114, Q)],
+  ['thuluth', 'سورة الإخلاص', (S, Q) => done(S, 112, Q)],
+  ['utrujja', 'سبعة أيام من الورد', (S) => dayCount(S) >= 7],
+  ['harf', 'أربعون آية', (S) => total(S) >= 40],
+  ['raf', 'عشر سور', (S, Q, O) => surahs(S, Q, O) >= 10],
+  ['shafi', 'مئتا آية', (S) => total(S) >= 200],
+  ['sakina', 'جزء عمّ كاملًا', (S, Q, O) => surahs(S, Q, O) === O.length],
+];
+export const nextGem = (S, Q, O) => GEMS.find(([k, , f]) => !S.gems.includes(k) && f(S, Q, O))?.[0];
+
+// Only known fields in known shapes get in, from this phone or from a saved copy.
+export function clean(x, Q, ORDER) {
+  const o = fresh(), int = (v, a, b, d) => Number.isInteger(v) && v >= a && v <= b ? v : d;
+  if (!x || typeof x !== 'object') return o;
+  for (const c of ORDER) Q[c].a.forEach((_, i) => { const k = `${c}:${i}`, e = x.a?.[k]; if (e && [e.l, e.d].every(n => int(n, 1, 99999, 0)) && e.d > e.l) o.a[k] = { b: int(e.b, 0, GAPS.length - 1, 0), l: e.l, d: e.d }; });
+  for (const [k, v] of Object.entries(x.days || {})) if (/^\d{5}$/.test(k) && Array.isArray(v)) o.days[k] = [int(v[0], 0, 999, 0), int(v[1], 0, 9999, 0)];
+  o.cur = ORDER.includes(x.cur) ? x.cur : 1; o.goal = int(x.goal, 1, 5, 1); o.rev = int(x.rev, 0, 1e7, 0); o.hard = int(x.hard, 0, 1e7, 0);
+  o.when = typeof x.when === 'string' && /^[a-z]{0,8}$/.test(x.when) ? x.when : ''; o.ready = x.ready === true;
+  o.gems = GEMS.map(g => g[0]).filter(k => Array.isArray(x.gems) && x.gems.includes(k));
+  return o;
+}
