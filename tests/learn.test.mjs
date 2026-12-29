@@ -49,3 +49,12 @@ test('games vary, fit the ayah, go from gentle to hard and avoid the last ones',
   assert.equal(same, 0); assert.ok(seen.size > 40, String(seen.size)); assert.deepEqual(L.draw(1), []); assert.deepEqual(L.draw(2), ['fill']); for (let x = 0; x < 99; x++) assert.ok(!L.draw(9, { kid: true }).includes('veil2'));
   assert.deepEqual(L.clean({ lately: ['ear', '<b>'] }, Q, ORDER).lately, ['ear']);
 });
+test('speed: three steps in turn, junk refused, and a child always hears the original pace', () => {
+  assert.deepEqual([1, 1.5, 2].map(L.faster), [1.5, 2, 1]); assert.equal(L.rate({ kid: false, rate: 2 }), 2); assert.equal(L.rate({ kid: true, rate: 2 }), 1);
+  assert.equal(L.clean({ rate: 1.5 }, Q, ORDER).rate, 1.5); for (const r of [9, '2', null, undefined]) assert.equal(L.clean({ rate: r }, Q, ORDER).rate, 1);
+});
+test('children have their own games, and grown-ups never get them', () => {
+  const kids = new Set(), grown = new Set(); for (let x = 0; x < 400; x++) { L.draw(8, { kid: true }).forEach(g => kids.add(g)); L.draw(8).forEach(g => grown.add(g)); }
+  assert.deepEqual([...kids].sort(), ['ear', 'fill', 'gap', 'gather', 'lamp', 'stop', 'touch']); assert.ok(!grown.has('touch') && !grown.has('gather')); for (const g of ['veil', 'veil2', 'letters', 'vanish']) assert.ok(grown.has(g) && !kids.has(g));
+  for (let x = 0; x < 200; x++) { const g = L.draw(20, { kid: true }); assert.equal(g.length, 2); assert.ok(!g.includes('touch') && !g.includes('gather')); }
+});

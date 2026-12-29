@@ -1,9 +1,11 @@
 // Learning logic only: no screen, no storage. Days are whole numbers in local time.
 import { cleanFeats } from './cheer.js';
 export const GAPS = [1, 2, 5, 12, 30, 60, 120];
+// How fast the recitation plays. Grown-ups choose; children always hear it as the sheikh read it.
+export const RATES = [1, 1.5, 2], rate = S => S.kid ? 1 : S.rate, faster = r => RATES[(RATES.indexOf(r) + 1) % RATES.length];
 export const CAP = 15, KID_CAP = 10, HEAVY = 30;
 export const today = (d = new Date()) => Math.floor((d.getTime() - d.getTimezoneOffset() * 6e4) / 864e5);
-export const fresh = () => ({ v: 1, cur: 1, goal: 1, when: '', size: 1, a: {}, days: {}, rev: 0, hard: 0, gems: [], feats: [], kid: false, good: 0, goodDay: 0, lately: [], ready: false });
+export const fresh = () => ({ v: 1, cur: 1, goal: 1, when: '', size: 1, rate: 1, a: {}, days: {}, rev: 0, hard: 0, gems: [], feats: [], kid: false, good: 0, goodDay: 0, lately: [], ready: false });
 
 // b: how firm (index in GAPS), l: last recited, d: due. g: 2 firm, 1 hesitated, 0 forgot.
 export function grade(x, g, day) {
@@ -61,10 +63,12 @@ export function heard(Q, c, i, r = Math.random, n = 3) {
 }
 // Games for one ayah, drawn at random: gentle ones first, harder ones after. Those met lately wait their turn.
 const GENTLE = { veil: 3, lamp: 4, ear: 3, stop: 4 }, HARD = { fill: 2, gap: 3, letters: 3, vanish: 4, veil2: 4 };
-export const GAMES = [...Object.keys(GENTLE), ...Object.keys(HARD)];
+// Children have their own set, made of touching, hearing and gathering. The second number is the longest ayah it suits.
+const KID_GENTLE = { touch: [2, 12], lamp: [4, 99], ear: [3, 99], stop: [4, 99] }, KID_HARD = { gather: [3, 12], gap: [3, 99], fill: [2, 99] };
+export const GAMES = [...Object.keys(GENTLE), ...Object.keys(HARD), 'touch', 'gather'];
 export function draw(n, { heard = true, kid = false, lately = [], r = Math.random } = {}) {
-  const pool = o => { const a = shuffle(Object.keys(o).filter(g => n >= o[g] && (g !== 'ear' || heard) && !(kid && g === 'veil2')), r); return [...a.filter(g => !lately.includes(g)), ...a.filter(g => lately.includes(g))]; };
-  const a = pool(GENTLE), b = pool(HARD), third = !kid && n > 4 && r() < .6, more = third && r() < .5;
+  const pool = o => { const a = shuffle(Object.keys(o).filter(g => { const [a, b] = [o[g], 99].flat(); return n >= a && n <= b && (g !== 'ear' || heard); }), r); return [...a.filter(g => !lately.includes(g)), ...a.filter(g => lately.includes(g))]; };
+  const a = pool(kid ? KID_GENTLE : GENTLE), b = pool(kid ? KID_HARD : HARD), third = !kid && n > 4 && r() < .6, more = third && r() < .5;
   return [...a.slice(0, third && more ? 2 : 1), ...b.slice(0, third && !more ? 2 : 1)];
 }
 export const remember = (S, g) => { S.lately = [...S.lately, ...g].slice(-4); };
@@ -97,7 +101,7 @@ export function clean(x, Q, ORDER) {
   if (!x || typeof x !== 'object') return o;
   for (const c of ORDER) Q[c].a.forEach((_, i) => { const k = `${c}:${i}`, e = x.a?.[k]; if (e && [e.l, e.d].every(n => int(n, 1, 99999, 0)) && e.d > e.l) o.a[k] = { b: int(e.b, 0, GAPS.length - 1, 0), l: e.l, d: e.d }; });
   for (const [k, v] of Object.entries(x.days || {})) if (/^\d{5}$/.test(k) && Array.isArray(v)) o.days[k] = [int(v[0], 0, 999, 0), int(v[1], 0, 9999, 0)];
-  o.cur = ORDER.includes(x.cur) ? x.cur : 1; o.goal = int(x.goal, 1, 5, 1); o.size = int(x.size, 1, 3, 1); o.rev = int(x.rev, 0, 1e7, 0); o.hard = int(x.hard, 0, 1e7, 0);
+  o.cur = ORDER.includes(x.cur) ? x.cur : 1; o.goal = int(x.goal, 1, 5, 1); o.size = int(x.size, 1, 3, 1); o.rate = RATES.includes(x.rate) ? x.rate : 1; o.rev = int(x.rev, 0, 1e7, 0); o.hard = int(x.hard, 0, 1e7, 0);
   o.when = typeof x.when === 'string' && /^[a-z]{0,8}$/.test(x.when) ? x.when : ''; o.ready = x.ready === true;
   o.kid = x.kid === true; o.good = int(x.good, 0, 1e6, 0); o.goodDay = int(x.goodDay, 0, 99999, 0); o.feats = cleanFeats(x.feats); o.lately = (Array.isArray(x.lately) ? x.lately : []).filter(g => GAMES.includes(g)).slice(-4);
   o.gems = GEMS.map(g => g[0]).filter(k => Array.isArray(x.gems) && x.gems.includes(k));

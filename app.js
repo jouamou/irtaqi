@@ -3,6 +3,7 @@ import { HADITH } from './hadith.js';
 import * as L from './learn.js';
 import * as M from './motion.js';
 import * as C from './cheer.js';
+import * as K from './kite.js';
 
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const app = $('#app'), tabs = $('#tabs'), dlg = $('#dlg'), file = $('#file'), body = document.body;
@@ -27,7 +28,7 @@ let toastT; function toast(m) { const t = $('#toast'); t.textContent = m; t.clas
 const at = k => k.split(':').map(Number), key = (c, i) => `${c}:${i}`, words = (c, i) => Q[c].a[i].w.split('|');
 
 /* ---------- drawing ---------- */
-const I = { gear: 'M4 7h9M19 7h1M4 17h1M11 17h9M16 4.5v5M8 14.5v5', x: 'M6 6l12 12M18 6L6 18', play: 'M8 5.500v13l11-6.500z', stop: 'M7 7h10v10H7z', ladder: 'M7 3v18M17 3v18M7 7.500h10M7 12h10M7 16.500h10', sun: 'M12 3c2 3 2 5 0 7-2-2-2-4 0-7zM12 21c2-3 2-5 0-7-2 2-2 4 0 7zM3 12c3-2 5-2 7 0-2 2-4 2-7 0zM21 12c-3-2-5-2-7 0 2 2 4 2 7 0z', knot: 'M3 12h5M16 12h5M8 12a4 4 0 118 0 4 4 0 11-8 0z', down: 'M7 10l5 5 5-5', flower: 'M12 21v-9M12 12c-4 0-6-2-6-6 4 0 6 2 6 6zM12 12c4 0 6-2 6-6-4 0-6 2-6 6zM12 18c-2.500 0-4-1-4.500-3M12 18c2.500 0 4-1 4.500-3', two: 'M8 20v-7M8 13c-3 0-4.500-1.700-4.500-5C6.500 8 8 9.700 8 13zM8 13c3 0 4.500-1.700 4.500-5C9.500 8 8 9.700 8 13zM17 20v-5M17 15c-2 0-3-1.200-3-3.500 2 0 3 1.200 3 3.500zM17 15c2 0 3-1.200 3-3.500-2 0-3 1.200-3 3.500z' };
+const I = { gear: 'M4 7h9M19 7h1M4 17h1M11 17h9M16 4.5v5M8 14.5v5', x: 'M6 6l12 12M18 6L6 18', play: 'M8 5.500v13l11-6.500z', stop: 'M7 7h10v10H7z', ladder: 'M7 3v18M17 3v18M7 7.500h10M7 12h10M7 16.500h10', sun: 'M12 3c2 3 2 5 0 7-2-2-2-4 0-7zM12 21c2-3 2-5 0-7-2 2-2 4 0 7zM3 12c3-2 5-2 7 0-2 2-4 2-7 0zM21 12c-3-2-5-2-7 0 2 2 4 2 7 0z', knot: 'M3 12h5M16 12h5M8 12a4 4 0 118 0 4 4 0 11-8 0z', down: 'M7 10l5 5 5-5', flower: 'M12 21v-9M12 12c-4 0-6-2-6-6 4 0 6 2 6 6zM12 12c4 0 6-2 6-6-4 0-6 2-6 6zM12 18c-2.500 0-4-1-4.500-3M12 18c2.500 0 4-1 4.500-3', kite: 'M12 2l6 7-6 10-6-10zM6 9h12M12 2v17M12 19c3 0 0 3 3 3', fast: 'M3 5.500v13l9-6.500zM12 5.500v13l9-6.500z', two: 'M8 20v-7M8 13c-3 0-4.500-1.700-4.500-5C6.500 8 8 9.700 8 13zM8 13c3 0 4.500-1.700 4.500-5C9.500 8 8 9.700 8 13zM17 20v-5M17 15c-2 0-3-1.200-3-3.500 2 0 3 1.200 3 3.500zM17 15c2 0 3-1.200 3-3.500-2 0-3 1.200-3 3.500z' };
 const ic = k => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="${I[k]}"/></svg>`;
 const f1 = n => n.toFixed(1), pol = (r, a) => `${f1(r * Math.sin(a))} ${f1(-r * Math.cos(a))}`;
 // The shamsa has exactly one petal per ayah, so every surah gets its own.
@@ -44,7 +45,9 @@ const shamsaSvg = (c, cls = '', all) => `<svg class="${cls}" viewBox="-107 -107 
 
 // The ladder: a window of six rungs. A rung sags as its review gets closer.
 function scene(c, fresh = []) {
-  const on = L.known(S, c, Q), n = on.length, now = on.indexOf(false), show = Math.min(6, n);
+  const on = L.known(S, c, Q), n = on.length, now = on.indexOf(false);
+  if (S.kid) return K.scene(on.map((got, i) => { const k = key(c, i), due = got && S.a[k].d <= day(); return { key: k, got, due, fresh: fresh.includes(i), num: ar(i + 1), label: `الآية ${ar(i + 1)}، ${got ? due ? 'عقدتها ارتخت، نراجعها' : 'محفوظة' : 'التالية'}` }; }), { c, name: Q[c].name, was: on.filter(Boolean).length - fresh.length });
+  const show = Math.min(6, n);
   const mid = fresh.length ? Math.max(...fresh) : now < 0 ? n - 1 : now, from = Math.max(0, Math.min(n - show, mid - 3)), t = day();
   const X = y => 58 + (y - 150) * .16, Y = j => 448 - (j + .5) * (250 / show);
   const rungs = Array.from({ length: show }, (_, j) => {
@@ -58,6 +61,7 @@ function scene(c, fresh = []) {
 // The garden: the stem rises with the ayahs learnt, its leaves show how firm they are, and it leans when a review is due.
 function plant(c) {
   const on = L.known(S, c, Q), k = on.filter(Boolean).length, n = on.length, t = day(), b = L.firmness(S, c, Q);
+  if (S.kid) return K.small(c, k, n, k ? Q[c].a.filter((_, i) => S.a[key(c, i)]?.d <= t).length / k : 0);
   if (!k) return '<svg viewBox="0 0 120 176" aria-hidden="true"><path class="earth" d="M0 166H120"/><ellipse class="seed" cx="60" cy="161" rx="4" ry="5.500"/></svg>';
   const lean = Q[c].a.filter((_, i) => S.a[key(c, i)]?.d <= t).length / k, h = 34 + 78 * k / n, side = c % 2 ? 1 : -1, x = 60 + side * 24 * lean, y = 166 - h + 20 * lean, sc = .24 + .17 * k / n;
   const at = u => { const v = 1 - u, cy = 166 - h * .95; return [v * v * 60 + 2 * v * u * 60 + u * u * x, v * v * 166 + 2 * v * u * cy + u * u * y]; };
@@ -71,11 +75,12 @@ const rays = n => `<svg class="hero" viewBox="-107 -107 214 214" aria-hidden="tr
 
 /* ---------- recitation ---------- */
 const au = new Audio(); au.crossOrigin = 'anonymous'; au.preload = 'auto';
-let run = 0, stopNow = () => {}, mic = null;
+let run = 0, stopNow = () => {}, mic = null, tempo = () => {};
+if ('preservesPitch' in au) au.preservesPitch = true; // faster, but in the sheikh's own voice
 const url = (c, i) => `https://everyayah.com/data/Husary_Muallim_128kbps/${String(c).padStart(3, '0')}${String(i + 1).padStart(3, '0')}.mp3`;
 // Fetch today's recitations ahead, one at a time, so the session also works offline.
 const keep = list => { if (navigator.serviceWorker?.controller && !navigator.connection?.saveData) list.reduce((p, [c, i]) => p.then(() => fetch(url(c, i)).then(() => {}, () => {})), Promise.resolve()); };
-function hush() { run++; au.pause(); stopNow(); stopNow = () => {}; mic?.(); mic = null; }
+function hush() { run++; au.pause(); stopNow(); stopNow = tempo = () => {}; mic?.(); mic = null; }
 // Plays an ayah, or one word of it, and lights each word as the sheikh reaches it.
 function recite(c, i, { box, btn, word = -1, to = 0, then } = {}) {
   hush(); const me = run, t = Q[c].a[i].t, last = t.at(-1), spans = box ? $$('.w', box) : [], label = btn && $('span', btn), idle = label?.textContent;
@@ -83,21 +88,24 @@ function recite(c, i, { box, btn, word = -1, to = 0, then } = {}) {
   const paint = j => { if (j === lit) return; lit = j; spans.forEach((s, x) => { s.classList.toggle('now', x === j); s.classList.toggle('said', x < j); }); if (voice && j >= 0) M.ring(stage); };
   voice?.classList.add('voice');
   if (btn) { btn.classList.add('on'); btn.dataset.on = '1'; $('path', btn).setAttribute('d', I.stop); label.textContent = 'استمع'; }
-  let pause; stopNow = () => { paint(-1); voice?.classList.remove('voice'); pause?.cancel?.(); if (btn) { btn.classList.remove('on'); delete btn.dataset.on; $('path', btn).setAttribute('d', I.play); label.textContent = idle; } };
+  let pause, was = 1; tempo = () => { au.defaultPlaybackRate = au.playbackRate = L.rate(S); pause?.updatePlaybackRate?.(L.rate(S) / was); }; stopNow = () => { paint(-1); voice?.classList.remove('voice'); pause?.cancel?.(); if (btn) { btn.classList.remove('on'); delete btn.dataset.on; $('path', btn).setAttribute('d', I.play); label.textContent = idle; } };
   const end = () => { if (me !== run) return; hush(); then?.(); };
   const fail = () => { if (me === run) { hush(); toast('تعذّر تشغيل التلاوة. تأكد من الاتصال'); } };
   au.onended = end; au.onerror = fail;
   const tick = () => {
     if (me !== run) return; const ms = au.currentTime * 1000;
     if (word >= 0) { paint(word); if (ms >= t[word * 2 + 1] + 60) return end(); }
-    else { let j = -1; for (let k = 0; k < t.length; k += 2) if (ms >= t[k]) j = k / 2; if (to && ms >= t[to * 2 - 1]) return end(); const mine = ms > last + 250; if (mine) voice?.classList.remove('voice'); paint(mine ? -1 : j); if (label) label.textContent = mine ? 'ردّد الآن' : 'استمع'; if (mine && btn && !pause) pause = M.drain(btn, au.duration * 1000 - ms) || true; }
+    else { let j = -1; for (let k = 0; k < t.length; k += 2) if (ms >= t[k]) j = k / 2; if (to && ms >= t[to * 2 - 1]) return end(); const mine = ms > last + 250; if (mine) voice?.classList.remove('voice'); paint(mine ? -1 : j); if (label) label.textContent = mine ? 'ردّد الآن' : 'استمع'; if (mine && btn && !pause) { was = L.rate(S); pause = M.drain(btn, (au.duration * 1000 - ms) / was) || true; } }
     requestAnimationFrame(tick);
   };
-  au.src = url(c, i);
+  au.src = url(c, i); tempo();
   if (word > 0) au.addEventListener('loadedmetadata', () => { if (me === run) au.currentTime = t[word * 2] / 1000; }, { once: true });
   au.play().then(() => { if (me === run) requestAnimationFrame(tick); }, e => { if (e.name === 'NotAllowedError') { if (me === run) hush(); } else fail(); });
 }
-const playBtn = (id, t = 'استماع') => `<button class="play" id="${id}">${ic('play')}<span>${t}</span></button>`;
+const times = r => `<span dir="ltr">${ar(r)}×</span>`, speedName = r => `سرعة التلاوة: ${r === 1 ? 'العادية' : r === 2 ? 'ضعف العادية' : 'مرة ونصف'}. المس للتغيير`;
+const speedBtn = () => S.kid ? '' : `<button class="speed" data-speed aria-label="${speedName(S.rate)}" ${S.rate > 1 ? 'data-fast' : ''}>${ic('fast')}${times(S.rate)}</button>`;
+document.addEventListener('click', e => { if (!e.target.closest?.('[data-speed]')) return; S.rate = L.faster(S.rate); save(); tempo(); $$('[data-speed]').forEach(b => { b.toggleAttribute('data-fast', S.rate > 1); b.setAttribute('aria-label', speedName(S.rate)); $('span', b).textContent = `${ar(S.rate)}×`; }); });
+const playBtn = (id, t = 'استماع') => `<div class="player"><button class="play" id="${id}">${ic('play')}<span>${t}</span></button>${speedBtn()}</div>`;
 const wirePlay = (id, box, c, i) => { const b = $('#' + id); b.onclick = () => b.dataset.on ? hush() : recite(c, i, { box: box(), btn: b }); return b; };
 
 const first = w => w.replace(/[^\u0621-\u064A\u0671]/g, '')[0].replace('ٱ', 'ا');
@@ -118,14 +126,17 @@ function dress(sky, bare) {
   body.classList.toggle('sky', sky); body.classList.toggle('bare', bare); tabs.hidden = bare;
   $('meta[name=theme-color]').content = getComputedStyle(body).getPropertyValue('--ground').trim();
 }
-const TABS = [['home', 'ladder', 'الورد'], ['suras', 'flower', 'البستان'], ['firm', 'knot', 'ثباتي']];
-function render() {
-  document.documentElement.dataset.size = S.size;
-  hush(); if (!S.ready) return intro(F.list.length > 1 ? 1 : 0); if (ses) return step();
-  dress(tab === 'home', false); ({ home, suras, firm })[tab]();
-  if (!tabs.firstChild) tabs.innerHTML = `<div>${TABS.map(([k, i, t]) => `<button class="tab" data-tab="${k}">${ic(i)}${t}</button>`).join('')}<i></i></div>`;
+const TABS = [['home', 'ladder', 'الورد'], ['suras', 'flower', 'البستان'], ['firm', 'knot', 'ثباتي']], KID_TABS = [['home', 'kite', 'طائرتي'], ['suras', 'sun', 'سمائي'], ['firm', 'knot', 'أيامي']];
+const theme = () => { document.documentElement.dataset.size = S.size; document.documentElement.toggleAttribute('data-kid', S.kid); };
+function bar() {
+  if (tabs.dataset.kid !== String(S.kid)) { tabs.dataset.kid = S.kid; tabs.innerHTML = `<div>${(S.kid ? KID_TABS : TABS).map(([k, i, t]) => `<button class="tab" data-tab="${k}">${ic(i)}${t}</button>`).join('')}<i></i></div>`; }
   $$('.tab', tabs).forEach(b => b.dataset.tab === tab ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
   $('i', tabs).style.transform = `translateX(${-100 * TABS.findIndex(t => t[0] === tab)}%)`;
+}
+function render() {
+  theme(); hush(); if (!S.ready) return intro(F.list.length > 1 ? 1 : 0); if (ses) return step();
+  dress(tab === 'home', false); ({ home, suras, firm })[tab]();
+  bar();
 }
 tabs.onclick = e => { const b = e.target.closest('[data-tab]'); if (b) { tab = b.dataset.tab; render(); scrollTo(0, 0); } };
 
@@ -134,6 +145,7 @@ const tasks = (r, n) => [r && `مراجعة ${count(r, AYAT_G)}`, n && (n === 1 
 // Said about what was really done in this wird, not in general.
 function word(end) {
   const n = end.fresh.length + end.rev; if (end.passed && !n) return `أضفت ${count(end.passed, AYAT_G)} إلى محفوظك.`;
+  if (S.kid) return end.away ? 'أهلًا برجوعك! الرجوع شجاعة.' : end.slips ? 'حاولت مرة أخرى ونجحت. أحسنت!' : end.fresh.length ? 'سمّعها لمن تحب في البيت.' : 'شددت العقد، وحفظك صار أثبت.';
   if (end.away) return 'رجعت بعد انقطاع، والرجوع أصعب خطوة. بارك الله فيك.';
   if (end.slips) return 'تعثّرت ثم أعدت المحاولة، وهكذا يثبت الحفظ.';
   return n > 1 && end.firm === n ? `${count(n, AYAT)} من حفظك دون تردّد. بارك الله فيك.` : end.fresh.length ? 'اقرأ بما حفظته اليوم في صلاتك القادمة.' : 'راجعت ما حان وقته، والحفظ يثبت بالتعاهد.';
@@ -146,11 +158,13 @@ function home(end) {
   if (end) {
     const k = end.fresh.length;
     h = end.full ? `اكتملت سورة ${Q[c].name}` : k ? (k === 1 ? 'صعدت درجة' : k === 2 ? 'صعدت درجتين' : `صعدت ${ar(k)} درجات`) : end.passed && !end.rev ? 'زاد محفوظك' : 'ثبتت الدرجات';
-    t = word(end); b = `<button class="btn" id="ok">${end.gem ? 'برعم جديد ينتظرك' : 'تم'}</button>`;
+    if (S.kid && !end.full && !(end.passed && !k && !end.rev)) h = k ? 'ارتفعت طائرتك!' : 'طائرتك ثابتة في السماء';
+    t = word(end); b = `<button class="btn" id="ok">${end.gem ? (S.kid ? 'هدية تنتظرك' : 'برعم جديد ينتظرك') : 'تم'}</button>`;
   } else if (n) {
     const min = Math.max(1, Math.round(p.review.length * .35 + p.fresh.length * 2.3));
     h = away ? 'أهلًا بعودتك' : who() ? `ورد ${esc(who())}` : 'ورد اليوم'; t = `${tasks(p.review.length, p.fresh.length)}. ${min === 1 ? 'نحو دقيقة' : min === 2 ? 'نحو دقيقتين' : `نحو ${ar(min)} ${min <= 10 ? 'دقائق' : 'دقيقة'}`}${S.when && !away ? `، ${WHEN[S.when]}` : ''}.`;
-    b = '<button class="btn" id="go">بدء الورد</button>';
+    if (S.kid && !away) h = who() ? `هيا نطير يا ${esc(who())}` : 'هيا نطير';
+    b = `<button class="btn" id="go">${S.kid ? 'هيا!' : 'بدء الورد'}</button>`;
   } else {
     const tm = L.plan({ ...S, days: {} }, Q, ORDER, day() + 1), todo = S.goodDay !== day(), f = tm.fresh[0], extra = more.length ? '<button class="btn alt" id="more">آية إضافية</button>' : '';
     h = !more.length ? 'اكتمل جزء عمّ' : todo ? 'مهمة اليوم' : 'تم ورد اليوم';
@@ -159,8 +173,9 @@ function home(end) {
   }
   app.innerHTML = `<div class="home"><div class="top"><button class="where" id="where" aria-label="سورة ${Q[c].name}، تفاصيل السورة"><span>${Q[c].name} <small>${!got ? count(size, AYAT) : rest && rest < 4 ? `بقيت ${count(rest, AYAT)}` : `${ar(got)} من ${ar(size)}`}</small></span></button><button class="ib" id="fam" aria-label="المتعلّمون في هذا الجهاز">${ic('two')}</button></div>${scene(c, end?.fresh)}<section class="panel" aria-live="polite"><h2>${h}</h2><p>${t}</p>${b}</section></div>`;
   $('#where').onclick = () => sura(c); $('#fam').onclick = family;
-  const pluck = M.strings($('.scene'), k => ayahSheet(...at(k)));
-  if (end?.fresh.length) { M.climb($('.rungs'), 250 / Math.min(6, size)); end.fresh.forEach((i, n) => setTimeout(() => { pluck(key(c, i)); if (!n) M.scatterFrom($('.fresh .line'), 10 + 4 * end.fresh.length, .8); }, 1050 + n * 140)); }
+  const gust = S.kid && K.fly($('.scene'), k => ayahSheet(...at(k))), pluck = S.kid || M.strings($('.scene'), k => ayahSheet(...at(k)));
+  if (S.kid) { if (end) setTimeout(() => { if (!$('.kite')) return; gust(); M.scatterFrom($('.kite'), 10 + 6 * end.fresh.length, .8); }, 900); }
+  else if (end?.fresh.length) { M.climb($('.rungs'), 250 / Math.min(6, size)); end.fresh.forEach((i, n) => setTimeout(() => { pluck(key(c, i)); if (!n) M.scatterFrom($('.fresh .line'), 10 + 4 * end.fresh.length, .8); }, 1050 + n * 140)); }
   else if (end) Q[c].a.forEach((_, i) => setTimeout(() => pluck(key(c, i)), 250 + i * 70));
   if ($('#go')) $('#go').onclick = () => still(p); if ($('#more')) $('#more').onclick = () => begin({ ...L.plan(S, Q, ORDER, day(), true), review: [] });
   if ($('#did')) $('#did').onclick = e => { M.scatterFrom(e.currentTarget, 26); buzz(); S.good++; S.goodDay = day(); save(); render(); $('.panel h2').textContent = 'تقبّل الله منك'; };
@@ -172,10 +187,10 @@ function home(end) {
 // Full screen, for a finished surah or a milestone. Touching the screen throws petals.
 function feast(f, then) {
   dress(true, true); const c = f.sura;
-  const [art, h, t] = f.juz ? [shamsaSvg(78, 'hero', true), 'اكتمل جزء عمّ', 'الحمد لله الذي بنعمته تتم الصالحات.'] : c ? [shamsaSvg(c, 'hero', true), `اكتملت سورة ${Q[c].name}`, 'كل ورقة هنا آية حفظتها. اقرأ بها في صلاتك القادمة.']
-    : f.ayahs ? [seeds(f.ayahs), `${count(f.ayahs, AYAT)} في حفظك`, 'كل نقطة هنا آية حفظتها أنت.'] : [rays(f.days), `واظبت ${count(f.days, DAYS_G)}`, 'كل شعاع يوم جئت فيه، ولو لدقائق.'];
+  const [art, h, t] = f.juz ? [shamsaSvg(78, 'hero', true), 'اكتمل جزء عمّ', 'الحمد لله الذي بنعمته تتم الصالحات.'] : c && S.kid ? [K.sailSvg(c, 'hero'), `وصلت طائرة سورة ${Q[c].name}!`, 'حفظت السورة كلها. اقرأ بها في صلاتك.'] : c ? [shamsaSvg(c, 'hero', true), `اكتملت سورة ${Q[c].name}`, 'كل ورقة هنا آية حفظتها. اقرأ بها في صلاتك القادمة.']
+    : f.ayahs ? [S.kid ? K.flock(f.ayahs) : seeds(f.ayahs), `${count(f.ayahs, AYAT)} في حفظك`, S.kid ? 'كل طائرة هنا آية حفظتها أنت!' : 'كل نقطة هنا آية حفظتها أنت.'] : [rays(f.days), `واظبت ${count(f.days, DAYS_G)}`, 'كل شعاع يوم جئت فيه، ولو لدقائق.'];
   const also = [(c || f.juz) && f.ayahs && `وفي حفظك الآن ${count(f.ayahs, AYAT)}.`, (c || f.juz || f.ayahs) && f.days && `وواظبت ${count(f.days, DAYS_G)}.`].filter(Boolean).join(' ');
-  app.innerHTML = `<div class="feast"><div class="sky-art">${art}</div><h1 tabindex="-1">${h}</h1><p>${t}${also ? ` ${also}` : ''}</p><p class="soft hint">المس الشاشة وانثر الأوراق</p><button class="btn" id="nx">متابعة</button></div>`;
+  app.innerHTML = `<div class="feast"><div class="sky-art">${art}</div><h1 tabindex="-1">${h}</h1><p>${t}${also ? ` ${also}` : ''}</p><p class="soft hint">${S.kid ? 'المس السماء وأطلق الطائرات' : 'المس الشاشة وانثر الأوراق'}</p><button class="btn" id="nx">متابعة</button></div>`;
   scrollTo(0, 0); $('.feast h1').focus({ preventScroll: true }); buzz();
   const ps = $$('.hero .petal'); if (ps.length) M.bloom(ps); M.turnIn($('.hero .turn') || $('.hero g')); M.rise($$('.feast h1, .feast p, .feast .btn'), 110, 900);
   const box = $('.feast'); box.onpointerdown = e => { if (!e.target.closest('button')) M.scatter(e.clientX, e.clientY, 9, .8); };
@@ -185,7 +200,7 @@ function feast(f, then) {
 // A hadith comes folded in a bud, and opens under the learner's own hand.
 function bud(k) {
   dress(true, true); let n = 0;
-  app.innerHTML = `<div class="feast bud"><button class="sky-art" id="bud" aria-label="برعم، المسه ليتفتح"><svg class="hero" viewBox="-107 -107 214 214" aria-hidden="true"><path class="stalk" d="M0 20Q6 70 0 128"/>${shamsa(94, [], true)}</svg></button><h1 tabindex="-1">برعم جديد</h1><p id="bt" role="status">المسه ثلاث مرات ليتفتح.</p></div>`;
+  app.innerHTML = `<div class="feast bud"><button class="sky-art" id="bud" aria-label="${S.kid ? 'طائرة مطويّة، المسها لتنفتح' : 'برعم، المسه ليتفتح'}">${S.kid ? K.sailSvg(94, 'hero') : `<svg class="hero" viewBox="-107 -107 214 214" aria-hidden="true"><path class="stalk" d="M0 20Q6 70 0 128"/>${shamsa(94, [], true)}</svg>`}</button><h1 tabindex="-1">${S.kid ? 'هدية مطويّة' : 'برعم جديد'}</h1><p id="bt" role="status">${S.kid ? 'المسها ثلاث مرات لتنفتح.' : 'المسه ثلاث مرات ليتفتح.'}</p></div>`;
   scrollTo(0, 0); const open = M.folded($$('.petal')), b = $('#bud'); $('.bud h1').focus({ preventScroll: true });
   b.onclick = () => {
     if (n > 2) return; n++; buzz(); open([.22, .55, 1][n - 1]); $('#bt').textContent = ['', 'مرتان أخريان.', 'مرة واحدة.', ''][n]; if (n < 3) return;
@@ -212,7 +227,7 @@ function family() {
 
 function suras() {
   const t = day();
-  app.innerHTML = `<div class="top"><h1>البستان</h1></div><p class="soft">كل سورة زهرة، وكل ورقة فيها آية. تعلو بالحفظ، وتورق بالمراجعة، وتميل حين تنتظرك.</p><div class="suras">${ORDER.map(c => {
+  app.innerHTML = `<div class="top"><h1>${S.kid ? 'سمائي' : 'البستان'}</h1></div><p class="soft">${S.kid ? 'كل سورة طائرة. احفظ آية لتطير، وراجع لتبقى عالية.' : 'كل سورة زهرة، وكل ورقة فيها آية. تعلو بالحفظ، وتورق بالمراجعة، وتميل حين تنتظرك.'}</p><div class="suras">${ORDER.map(c => {
     const k = L.known(S, c, Q).filter(Boolean).length, n = Q[c].a.length, d = Q[c].a.some((_, i) => S.a[key(c, i)]?.d <= t);
     return `<button class="sura" data-c="${c}">${plant(c)}<b>${Q[c].name}</b><small class="${d ? 'due' : ''}">${d ? 'تنتظرك' : k === n ? 'مكتملة' : k ? `${ar(k)} من ${ar(n)}` : count(n, AYAT)}</small></button>`;
   }).join('')}</div>`;
@@ -225,7 +240,17 @@ function near() {
   const k = L.known(S, S.cur, Q), t = L.total(S), d = L.dayCount(S), a = C.ahead(C.AYAHS, t), e = C.ahead(C.DAYS, d);
   return [[`سورة ${Q[S.cur].name}`, k.filter(Boolean).length, k.length], a && [count(a, AYAT), t, a], e && [count(e, ['', '', 'أيام من الورد', 'يومًا من الورد']), d, e]].filter(x => x && x[1] < x[2]).sort((x, y) => y[1] / y[2] - x[1] / x[2]);
 }
+// A child sees days and gifts only. The figures are for the parents.
+function days() {
+  const t = day(), d = L.dayCount(S), nm = new Intl.DateTimeFormat('ar', { weekday: 'short', timeZone: 'UTC' }), next = near()[0], got = L.GEMS.filter(g => S.gems.includes(g[0]));
+  app.innerHTML = `<div class="top"><h1>أيامي</h1><button class="know" id="gear">للوالدين</button></div>
+  <h2>${d ? `طارت طائرتك ${count(d, DAYS_G)}` : 'لم تطر الطائرة بعد'}</h2><div class="week">${Array.from({ length: 7 }, (_, i) => t - 6 + i).map(x => { const n = nm.format(new Date(x * 864e5)); return `<div class="${x === t ? 't' : ''}"><svg viewBox="-50 -62 100 150" aria-hidden="true">${K.sail(x, !S.days[x])}</svg><span aria-label="${n}، ${S.days[x] ? 'تم الورد' : 'لا ورد'}">${n.replace(/^ال/, '')}</span></div>`; }).join('')}</div>
+  ${next ? `<h2>قريبًا تصل</h2><div class="gems">${goal(...next)}</div>` : ''}<h2>هداياي</h2>${got.length ? `<div class="gems">${got.map(([k, w]) => `<div class="gem"><b class="small soft">${w}</b><p class="q">«${esc(HADITH[k].q)}»</p><span class="soft small">${HADITH[k].src}</span></div>`).join('')}</div>` : '<p class="soft">احفظ أول آية لتصلك أول هدية.</p>'}
+  <p class="note">الأجر عند الله وحده.</p>`;
+  $('#gear').onclick = settings;
+}
 function firm() {
+  if (S.kid) return days();
   const t = day(), v = Object.values(S.a), lv = [v.filter(x => x.b >= 4).length, v.filter(x => x.b >= 2 && x.b < 4).length, v.filter(x => x.b < 2).length], d = L.dayCount(S);
   const wk = Array.from({ length: 7 }, (_, i) => t - 6 + i), nm = new Intl.DateTimeFormat('ar', { weekday: 'short', timeZone: 'UTC' });
   app.innerHTML = `<div class="top"><h1>ثباتي</h1><button class="ib" id="gear" aria-label="الإعدادات">${ic('gear')}</button></div>
@@ -249,11 +274,11 @@ function ayahSheet(c, i) {
 }
 function sura(c) {
   const a = Q[c].a, all = L.done(S, c, Q), none = !L.known(S, c, Q).some(Boolean);
-  sheet(`سورة ${Q[c].name}`, `<div class="mid">${shamsaSvg(c, 'big')}<p class="soft">${Q[c].place}، ${count(a.length, AYAT)}</p>${playBtn('all', 'استماع للسورة')}<p class="soft small">المس ورقةً في الشمسة لتبدأ من آيتها.</p></div><div>${c === 1 ? '' : `<p class="quran bas mid">${BASMALA}</p>`}<p class="quran mushaf">${a.map((_, i) => `<span class="v">${words(c, i).map(w => `<span class="w">${w}</span>`).join(' ')} \u06DD${ar(i + 1)}</span>`).join(' ')}</p></div>${all ? '' : `<button class="btn" id="cur">${c === S.cur ? 'متابعة هذه السورة' : 'حفظ هذه السورة الآن'}</button>`}${none ? '' : `<button class="btn alt" id="rv">${all ? 'مراجعة السورة الآن' : 'مراجعة ما حفظته منها'}</button>`}${all ? '' : `<button class="btn alt" id="had">${none ? 'أحفظها من قبل' : 'أحفظ بقيتها من قبل'}</button>`}`);
+  sheet(`سورة ${Q[c].name}`, `<div class="mid">${S.kid ? K.sailSvg(c, 'big') : shamsaSvg(c, 'big')}<p class="soft">${Q[c].place}، ${count(a.length, AYAT)}</p>${playBtn('all', 'استماع للسورة')}<p class="soft small">${S.kid ? 'المس أي آية لتبدأ منها.' : 'المس ورقةً في الشمسة لتبدأ من آيتها.'}</p></div><div>${c === 1 ? '' : `<p class="quran bas mid">${BASMALA}</p>`}<p class="quran mushaf">${a.map((_, i) => `<span class="v">${words(c, i).map(w => `<span class="w">${w}</span>`).join(' ')} \u06DD${ar(i + 1)}</span>`).join(' ')}</p></div>${all ? '' : `<button class="btn" id="cur">${c === S.cur ? 'متابعة هذه السورة' : 'حفظ هذه السورة الآن'}</button>`}${none ? '' : `<button class="btn alt" id="rv">${all ? 'مراجعة السورة الآن' : 'مراجعة ما حفظته منها'}</button>`}${all ? '' : `<button class="btn alt" id="had">${none ? 'أحفظها من قبل' : 'أحفظ بقيتها من قبل'}</button>`}`);
   if ($('#rv')) $('#rv').onclick = () => leave(() => revise(a.map((_, i) => key(c, i)).filter(k => S.a[k])));
-  const b = $('#all'), vs = $$('.v', dlg), ps = $$('.big .petal', dlg), sing = i => ps.forEach((p, x) => p.classList.toggle('sing', x === i)), go = i => { sing(i); if (i >= a.length || !dlg.open) return hush(); recite(c, i, { box: vs[i], btn: b, then: () => go(i + 1) }); };
+  const b = $('#all'), vs = $$('.v', dlg), ps = S.kid ? [] : $$('.big .petal', dlg), sing = i => ps.forEach((p, x) => p.classList.toggle('sing', x === i)), go = i => { sing(i); if (i >= a.length || !dlg.open) return hush(); recite(c, i, { box: vs[i], btn: b, then: () => go(i + 1) }); };
   b.onclick = () => { if (b.dataset.on) { hush(); sing(-1); } else go(0); };
-  ps.forEach((p, i) => p.onclick = () => { go(i); vs[i].scrollIntoView({ block: 'nearest' }); }); M.bloom(ps);
+  ps.forEach((p, i) => p.onclick = () => { go(i); vs[i].scrollIntoView({ block: 'nearest' }); }); if (S.kid) vs.forEach((v, i) => v.onclick = () => go(i)); else M.bloom(ps);
   if ($('#cur')) $('#cur').onclick = () => { S.cur = c; save(); tab = 'home'; dlg.close(); render(); };
   if ($('#had')) $('#had').onclick = () => { had([c]); save(); dlg.close(); render(); toast('أضيفت إلى المراجعة'); };
 }
@@ -265,10 +290,13 @@ const pick = (box, fn) => box.onclick = e => { const b = e.target.closest('.chip
 const SIZES = [[1, 'عادي'], [2, 'كبير'], [3, 'أكبر']];
 const GOALS = [[1, 'آية'], [2, 'آيتان'], [3, 'ثلاث آيات']];
 function settings() {
-  sheet('الإعدادات', `<div id="z"><p class="lab">حجم الآيات</p>${seg('حجم الآيات', SIZES, S.size)}<p class="quran ayah l mid">${words(1, 1).join(' ')}</p></div><div id="g"><p class="lab">الجديد كل يوم</p>${seg('الجديد كل يوم', GOALS, S.goal)}</div><div id="w"><p class="lab">موعد الورد</p>${seg('موعد الورد', Object.entries(WHEN), S.when)}</div><div id="k"><p class="lab">هذا الورد لـ</p>${seg('هذا الورد لـ', [[0, 'كبير'], [1, 'طفل']], +S.kid)}</div>
+  // For the parents: how it is going, and which ayahs to listen to with the child.
+  const weak = S.kid ? Object.keys(S.a).filter(k => S.a[k].b < 2).sort((p, q) => S.a[p].b - S.a[q].b || S.a[p].d - S.a[q].d).slice(0, 4) : [];
+  sheet(S.kid ? 'للوالدين' : 'الإعدادات', `${S.kid ? `<div class="mean"><b>${who() ? esc(who()) : 'تقدّم الطفل'}</b><p>${L.total(S) ? `في الحفظ ${count(L.total(S), AYAT)}، منها ${count(Object.values(S.a).filter(x => x.b >= 2).length, AYAT).replace(/^٠ آية$/, 'لا شيء بعد')} ثابتة. وواظب ${count(L.dayCount(S), DAYS_G)}.` : 'لم يبدأ الحفظ بعد.'}</p><p>اجلس معه واستمع إليه. بعد كشف الآية اختر أنت كيف كانت قراءته.</p></div>` : ''}${weak.length ? `<div id="wk"><p class="lab">آيات يحسن أن تسمعها منه</p><div class="chips">${weak.map(k => `<button class="chip" data-k="${k}">${Q[at(k)[0]].name} ${ar(at(k)[1] + 1)}</button>`).join('')}</div></div>` : ''}${S.kid ? '' : `<div id="r"><p class="lab">سرعة التلاوة</p>${seg('سرعة التلاوة', L.RATES.map(r => [r, times(r)]), S.rate)}</div>`}<div id="z"><p class="lab">حجم الآيات</p>${seg('حجم الآيات', SIZES, S.size)}<p class="quran ayah l mid">${words(1, 1).join(' ')}</p></div><div id="g"><p class="lab">الجديد كل يوم</p>${seg('الجديد كل يوم', GOALS, S.goal)}</div><div id="w"><p class="lab">موعد الورد</p>${seg('موعد الورد', Object.entries(WHEN), S.when)}</div><div id="k"><p class="lab">النسخة</p>${seg('النسخة', [[0, 'كبير'], [1, 'طفل']], +S.kid)}</div>
   <div><p class="lab">نسخة احتياطية</p><p class="soft small">تقدّمك محفوظ في هذا الجهاز وحده.${F.list.length > 1 ? ' النسخة للمتعلّم الحالي.' : ''}</p></div><button class="btn alt" id="out">حفظ نسخة</button><button class="btn alt" id="in">فتح نسخة محفوظة</button>
   <div class="mean"><b>عن «ارتقِ»</b><p>الرواية: حفص عن عاصم. التلاوة: المصحف المعلّم للشيخ محمود خليل الحصري، من <a href="https://everyayah.com" target="_blank" rel="noopener noreferrer">everyayah.com</a>. نص القرآن: <a href="https://tanzil.net" target="_blank" rel="noopener noreferrer">مشروع تنزيل</a>. المعنى: التفسير الميسّر، مجمع الملك فهد.</p><p>لا حساب ولا إعلانات. يتصل التطبيق بالإنترنت لجلب التلاوة فقط.</p><p>هذا التطبيق معين على الحفظ، ولا يغني عن القراءة على شيخ متقن يصحّح التلاوة.</p></div><button class="btn plain" id="wipe">البدء من جديد</button>`);
-  pick($('#z .chips'), v => { S.size = +v; document.documentElement.dataset.size = v; save(); }); pick($('#g .chips'), v => { S.goal = +v; save(); }); pick($('#w .chips'), v => { S.when = v; save(); }); pick($('#k .chips'), v => { S.kid = v === '1'; save(); });
+  pick($('#z .chips'), v => { S.size = +v; document.documentElement.dataset.size = v; save(); }); pick($('#g .chips'), v => { S.goal = +v; save(); }); pick($('#w .chips'), v => { S.when = v; save(); }); pick($('#k .chips'), v => { S.kid = v === '1'; S.size = S.kid ? Math.max(2, S.size) : S.size; save(); theme(); if (!ses) { ({ home, suras, firm })[tab](); bar(); } settings(); });
+  if ($('#r')) pick($('#r .chips'), v => { S.rate = +v; save(); }); if ($('#wk')) $('#wk').onclick = e => { const b = e.target.closest('[data-k]'); if (b) ayahSheet(...at(b.dataset.k)); };
   $('#out').onclick = () => { const a = document.createElement('a'), u = URL.createObjectURL(new Blob([JSON.stringify(S)], { type: 'application/json' })); a.href = u; a.download = `irtaqi-${new Date().toISOString().slice(0, 10)}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(u), 5e3); };
   $('#in').onclick = () => file.click();
   $('#wipe').onclick = e => { const b = e.currentTarget; if (!b.dataset.sure) { b.dataset.sure = '1'; b.textContent = `سيُمحى ${F.list.length > 1 ? `تقدّم «${who() || 'أنا'}»` : 'تقدّمك'} كله. المس مرة أخرى للتأكيد`; return; } S = L.fresh(); save(); tab = 'home'; dlg.close(); render(); };
@@ -288,7 +316,7 @@ function intro(n) {
   ][n]()}</div>`;
   scrollTo(0, 0);
   if (n === 0) M.bloom($$('.mark .petal'));
-  if (n === 0) { $('#in').onclick = () => file.click(); $('#kid').onclick = () => { S.kid = true; S.size = 2; document.documentElement.dataset.size = 2; pw = 'maghrib'; intro(1); }; }
+  if (n === 0) { $('#in').onclick = () => file.click(); $('#kid').onclick = () => { S.kid = true; S.size = 2; theme(); pw = 'maghrib'; intro(1); }; }
   if ($('#who')) $('#who').onclick = family;
   if (n === 1) $('#pre').onclick = e => { const b = e.target.closest('.chip'); if (!b) return; const c = +b.dataset.c, on = !pre.has(c); on ? pre.add(c) : pre.delete(c); b.setAttribute('aria-pressed', on); $('#nx').textContent = pre.size ? 'التالي' : 'لا شيء بعد'; };
   if (n === 2) { const up = () => $('#vow').textContent = goalText(); pick($('#w .chips'), v => { pw = v; up(); }); pick($('#g .chips'), v => { pg = +v; up(); }); }
@@ -300,11 +328,12 @@ function intro(n) {
 function still(p) {
   dress(true, true);
   app.innerHTML = `<div class="pause"><div class="top"><button class="ib" id="quit" aria-label="رجوع">${ic('x')}</button></div><ol><li>توقّف.</li><li>انوِ.</li><li>ابدأ.</li></ol><p class="soft">أعوذ بالله من الشيطان الرجيم</p><button class="press" id="press"><svg viewBox="-56 -56 112 112" aria-hidden="true"><circle r="50"/><circle r="36"/><circle class="fillr" r="50" pathLength="1"/><circle class="dot" r="18"/></svg><span role="status">اضغط مطوّلًا</span></button></div>`;
+  if (S.kid) { $('.pause ol').outerHTML = `<div class="lift">${K.sailSvg(at(p.review[0] || key(...p.fresh[0]))[0], 'liftk')}</div><h1>شدّ الخيط</h1>`; $('.pause .soft').prepend('وقل: '); $('#press span').textContent = 'اضغط طويلًا'; }
   const box = $('.pause'), b = $('#press'), say = $('span', b); let t, full = false;
-  const off = () => { clearTimeout(t); box.classList.remove('hold'); if (!full) say.textContent = 'اضغط مطوّلًا'; };
-  b.onpointerdown = () => { box.classList.add('hold'); t = setTimeout(() => { full = true; say.textContent = 'ارفع إصبعك'; buzz(); }, 1200); };
+  const off = () => { clearTimeout(t); box.classList.remove('hold'); if (!full) say.textContent = S.kid ? 'اضغط طويلًا' : 'اضغط مطوّلًا'; };
+  b.onpointerdown = () => { box.classList.add('hold'); t = setTimeout(() => { full = true; say.textContent = S.kid ? 'ارفع إصبعك لتطير' : 'ارفع إصبعك'; buzz(); }, 1200); };
   // Starting on release keeps it a real user gesture, which phones require before playing audio.
-  b.onpointerup = () => { if (full) return begin(p, true); off(); }; b.onpointercancel = b.onpointerleave = () => { full = false; off(); };
+  b.onpointerup = () => { if (full) { K.launch($('.liftk')); return begin(p, true); } off(); }; b.onpointercancel = b.onpointerleave = () => { full = false; off(); };
   b.onclick = e => { if (e.detail === 0) begin(p, true); }; b.oncontextmenu = e => e.preventDefault();
   $('#quit').onclick = () => { clearTimeout(t); render(); };
 }
@@ -313,7 +342,7 @@ const R = Math.random, learn = (c, i) => {
   const k = key(c, i), n = words(c, i).length, g = L.draw(n, { heard: !!L.heard(Q, c, i), kid: S.kid, lately: S.lately }); L.remember(S, g);
   return [{ t: 'listen', k }, ...g.map(t => t === 'veil' ? { t, k, r: 1 } : t === 'veil2' ? { t: 'veil', k, r: 2 } : { t, k }), { t: 'recite', k }];
 };
-const ask = k => { const n = words(...at(k)).length, x = R(); return { t: 'recite', k, old: true, cut: n > 3 && x < .3, hint: n > 2 && x > .8 }; };
+const ask = k => { const n = words(...at(k)).length, x = R(); return { t: 'recite', k, old: true, cut: n > 3 && x < .3, hint: !S.kid && n > 2 && x > .8 }; };
 function begin(p, calm) {
   const st = []; let gap = 1 + Math.floor(R() * 3), was = '';
   p.review.forEach((k, x) => {
@@ -361,16 +390,48 @@ function finish() {
 }
 function frame(title, sub, stage, act) {
   M.settle(); dress(false, true); const p = ses.i / ses.st.length, was = ses.was ?? 0; ses.was = p;
-  app.innerHTML = `<div class="ses"><div class="top"><button class="ib" id="quit" aria-label="إنهاء الورد">${ic('x')}</button><div class="way"><div class="prog" role="img" aria-label="الخطوة ${ar(ses.i + 1)} من ${ar(ses.st.length)}"><i></i></div>${ses.cheer ? `<b role="status">${ses.cheer}</b>` : ''}</div><button class="know" id="know">${ses.st[ses.i].side || ses.st[ses.i].t === 'link' ? 'تخطٍّ' : 'أحفظها'}</button></div><div class="lead"><h1 tabindex="-1">${title}</h1><p>${sub}</p></div><div class="stage">${stage}</div><div class="act">${act}</div></div>`;
+  app.innerHTML = `<div class="ses"><div class="top"><button class="ib" id="quit" aria-label="إنهاء الورد">${ic('x')}</button><div class="way"><div class="prog" role="img" aria-label="الخطوة ${ar(ses.i + 1)} من ${ar(ses.st.length)}"><i></i></div>${S.kid ? `<div class="rider" aria-hidden="true">${K.sailSvg(ses.c)}</div>` : ''}${ses.cheer ? `<b role="status">${ses.cheer}</b>` : ''}</div><button class="know" id="know">${ses.st[ses.i].side || ses.st[ses.i].t === 'link' ? 'تخطٍّ' : 'أحفظها'}</button></div><div class="lead"><h1 tabindex="-1">${title}</h1><p>${sub}</p></div><div class="stage">${stage}</div><div class="act">${act}</div></div>`;
   ses.cheer = ''; const bar = $('.prog i'); bar.style.transform = `scaleX(${was})`; bar.getBoundingClientRect(); bar.style.transform = `scaleX(${p})`;
+  const rider = $('.rider'); if (rider) { rider.style.transform = `translateX(${-was * 100}%)`; rider.getBoundingClientRect(); rider.style.transform = `translateX(${-p * 100}%)`; }
   scrollTo(0, 0); $('.lead h1').focus({ preventScroll: true });
   $('#quit').onclick = () => { hush(); if (ses.fresh.length || ses.rev || ses.passed) return finish(); ses = null; render(); };
   $('#know').onclick = () => know(ses.st[ses.i]);
 }
 const place = (c, i) => `${Q[c].name}، الآية ${ar(i + 1)}`;
 const cue = (c, i) => i ? `<p class="quran cue">${words(c, i - 1).join(' ')} \u06DD${ar(i)}</p>` : basmala(c, i);
-function step() { hush(); const s = ses.st[ses.i], [c, i] = at(s.k); ({ listen, veil, lamp, ear, stop, gap, letters, vanish, fill, recite: fromHeart, link, after, mean: meant })[s.t](s, c, i); }
+function step() { hush(); const s = ses.st[ses.i], [c, i] = at(s.k); ({ listen, veil, lamp, ear, stop, gap, letters, vanish, touch, gather, fill, recite: fromHeart, link, after, mean: meant })[s.t](s, c, i); }
+// A child hears the ayah three times, and ties one bow each time.
+function thrice(s, c, i) {
+  let n = 0; frame('استمع وردّد', `${place(c, i)}. اعقد ثلاث عقد.`, `${basmala(c, i)}${ayah(c, i, { id: 'ay', cls: 'tap' })}${playBtn('pl', 'مرة أخرى')}`, `<div class="ties" id="ties" role="img" aria-label="لا عقد بعد">${`<svg viewBox="-19 -13 38 26" aria-hidden="true">${K.bow}</svg>`.repeat(3)}</div><p class="say" id="say" role="status"></p><button class="btn alt" id="nx">التالي</button>`);
+  const b = $('#pl'), say = () => recite(c, i, { box: $('#ay'), btn: b, then: () => { if (!b.isConnected || n > 2) return; const k = $$('#ties svg')[n++]; k.classList.add('tied'); buzz(); M.scatterFrom(k, n > 2 ? 12 : 4, .5); $('#ties').setAttribute('aria-label', `العقد: ${ar(n)} من ${ar(3)}`); $('#say').textContent = ['', 'عقدة أولى، مرة أخرى!', 'بقيت عقدة واحدة!', 'ثلاث عقد. أحسنت!'][n]; if (n > 2) $('#nx').className = 'btn'; } });
+  b.onclick = () => b.dataset.on ? hush() : say(); $$('#ay .w').forEach(w => w.onclick = () => recite(c, i, { box: $('#ay'), word: +w.dataset.w })); $('#nx').onclick = next; say();
+}
+// The finger reads: words are touched in their order, and each one is heard.
+function touch(s, c, i) {
+  frame('إصبعك يقرأ', 'المس الكلمة المضيئة، واسمعها، ثم قلها.', `<div class="touch">${ayah(c, i, { id: 'ay', cls: 'tap' })}</div>`, `<p class="say" id="say" role="status"></p><button class="btn plain" id="skip"${s.side ? ' hidden' : ''}>تخطٍّ</button>`);
+  const ws = $$('#ay .w'); let q = 0; ws[0].classList.add('turn'); $('#skip').onclick = next;
+  ws.forEach((w, j) => { w.setAttribute('role', 'button'); w.tabIndex = 0; w.onclick = () => {
+    if (j > q) { $('#say').textContent = 'الكلمة المضيئة أولًا'; return; }
+    const last = j === q && q === ws.length - 1; if (j === q) { w.classList.remove('turn'); w.classList.add('read'); ws[++q]?.classList.add('turn'); $('#say').textContent = ''; }
+    recite(c, i, { box: $('#ay'), word: j, then: last ? () => recite(c, i, { box: $('#ay') }) : undefined });
+    if (last) { M.scatterFrom($('#ay'), 14, .7); buzz(); $('#say').textContent = 'قرأها إصبعك كلها. والآن اسمعها كاملة'; $('#skip').outerHTML = '<button class="btn" id="nx">التالي</button>'; $('#nx').onclick = next; }
+  }; });
+}
+// Words float as clouds below, and are gathered into the ayah one after another. Only the right word enters it.
+function gather(s, c, i) {
+  const w = words(c, i); let q = 0; frame('اجمع الغيوم', 'أي كلمة تأتي الآن؟ المس غيمتها.', `${cue(c, i)}${ayah(c, i, { id: 'ay', hide: () => true, ask: 0 })}${playBtn('pl', 'أسمعني الآية')}`, '<p class="say" id="say" role="status"></p><div class="opts quran clouds" id="op"></div>');
+  wirePlay('pl', () => $('#ay'), c, i); const sp = $$('#ay .w'), put = () => {
+    const end = Math.min(w.length, q + 4); $('#op').innerHTML = w.slice(q, end).map((x, j) => [x, j]).sort(() => R() - .5).map(([x]) => `<button class="opt">${x}</button>`).join(''); let left = end - q;
+    $$('#op .opt').forEach(b => b.onclick = () => {
+      if (b.textContent !== w[q]) { b.animate([{ transform: 'none' }, { transform: M.calm() ? 'none' : 'translateX(-7px)' }, { transform: M.calm() ? 'none' : 'translateX(7px)' }, { transform: 'none' }], 240); $('#say').textContent = 'هذه تأتي بعد قليل'; return; }
+      const j = q++; b.disabled = true; buzz(); $('#say').textContent = ''; reveal(sp[j]); M.fly(sp[j], b); b.classList.add('gone'); sp[q]?.classList.add('ask'); recite(c, i, { box: $('#ay'), word: j }); if (--left) return;
+      setTimeout(() => { if (!b.isConnected) return; if (q < w.length) return put(); M.scatterFrom($('#ay'), 14, .7); $('.act').innerHTML = '<p class="say">اجتمعت الآية كلها!</p><button class="btn" id="nx">التالي</button>'; $('#nx').onclick = next; }, 460);
+    });
+  };
+  put();
+}
 function listen(s, c, i) {
+  if (S.kid) return thrice(s, c, i);
   frame(place(c, i), ses.i === 0 && !ses.calm ? 'أعوذ بالله من الشيطان الرجيم' : 'استمع، ثم ردّد في الوقفة بعد الشيخ.', `${basmala(c, i)}${ayah(c, i, { id: 'ay', cls: 'tap' })}${playBtn('pl', 'إعادة')}<details class="mean"><summary>المعنى</summary><p>${esc(Q[c].a[i].m)}</p></details>`, '<button class="btn" id="nx">التالي</button>');
   const b = wirePlay('pl', () => $('#ay'), c, i); $$('#ay .w').forEach(w => w.onclick = () => recite(c, i, { box: $('#ay'), word: +w.dataset.w }));
   $('#nx').onclick = next; b.click();
@@ -399,12 +460,12 @@ function fill(s, c, i) {
 }
 function fromHeart(s, c, i) {
   const n = words(c, i).length, k = s.cut ? Math.max(1, Math.round(n * .4)) : 0;
-  frame(k ? 'أكمل بعد الشيخ' : s.hint ? 'بالحروف الأولى' : 'من حفظك', k ? place(c, i) : i ? `${Q[c].name}، ما بعد هذه الآية` : `أول سورة ${Q[c].name}`, `${k ? '' : cue(c, i)}${ayah(c, i, { id: 'ay', hide: j => j >= k, hint: s.hint })}${navigator.mediaDevices?.getUserMedia ? `<button class="voiceb" id="mic">${ic('flower')}<span>زهرة تتفتح بصوتك</span></button>` : ''}`, `<p class="say" id="say">${k ? 'يبدأ الشيخ، ثم أكمل أنت بصوت مسموع.' : S.kid ? 'اقرأها بصوت مسموع، واطلب من أحد أن يستمع إليك.' : 'اقرأها بصوت تسمعه، ثم اكشفها للمقارنة.'}</p><button class="btn" id="show">كشف الآية</button>`);
+  frame(k ? 'أكمل بعد الشيخ' : s.hint ? 'بالحروف الأولى' : 'من حفظك', k ? place(c, i) : i ? `${Q[c].name}، ما بعد هذه الآية` : `أول سورة ${Q[c].name}`, `${k ? '' : cue(c, i)}${ayah(c, i, { id: 'ay', hide: j => j >= k, hint: s.hint })}${navigator.mediaDevices?.getUserMedia ? `<button class="voiceb" id="mic">${ic(S.kid ? 'kite' : 'flower')}<span>${S.kid ? 'طائرة ترتفع بصوتك' : 'زهرة تتفتح بصوتك'}</span></button>` : ''}`, `<p class="say" id="say">${k ? 'يبدأ الشيخ، ثم أكمل أنت بصوت مسموع.' : S.kid ? 'اقرأها بصوت مسموع، واطلب من أحد أن يستمع إليك.' : 'اقرأها بصوت تسمعه، ثم اكشفها للمقارنة.'}</p><button class="btn" id="show">كشف الآية</button>`);
   peeks($('#ay')); if ($('#mic')) $('#mic').onclick = () => voiceFlower(c, i);
   if (k) recite(c, i, { box: $('#ay'), to: k, then: () => { if ($('#say')) $('#say').textContent = 'دورك الآن، أكمل الآية.'; } });
   $('#show').onclick = () => {
     hush(); $('#know')?.remove(); $('.vf')?.remove(); $('#mic')?.remove(); openAll($('#ay')); $('.stage').insertAdjacentHTML('beforeend', playBtn('pl')); wirePlay('pl', () => $('#ay'), c, i);
-    $('.act').innerHTML = '<p class="say">كيف كانت؟</p><div class="grades"><button class="btn" data-g="2">أتقنتها</button><button class="btn alt" data-g="1">تردّدت</button><button class="btn alt" data-g="0">نسيتها</button></div>';
+    $('.act').innerHTML = `<p class="say">كيف كانت؟</p><div class="grades">${(S.kid ? ['قرأتها وحدي', 'ساعدوني', 'نعيدها'] : ['أتقنتها', 'تردّدت', 'نسيتها']).map((x, n) => `<button class="btn${n ? ' alt' : ''}" data-g="${2 - n}">${x}</button>`).join('')}</div>`;
     $$('[data-g]').forEach(b => b.onclick = () => judge(s, +b.dataset.g)); $('[data-g="2"]').focus({ preventScroll: true });
   };
 }
@@ -415,12 +476,12 @@ async function voiceFlower(c, i) {
   try {
     stop = await M.listenTo(v => {
       const now = performance.now(), dt = Math.min(.1, (now - last) / 1000); last = now; if (!open || !svg.isConnected) return;
-      if (v > .09 && sum < need) { sum += dt; open(Math.min(1, sum / need)); if (sum >= need) { M.scatterFrom(svg, 16, .7); $('.vf p').textContent = 'تفتّحت بصوتك'; } }
-      svg.style.transform = `scale(${(1 + v * .12).toFixed(3)})`;
+      if (v > .09 && sum < need) { sum += dt; open(Math.min(1, sum / need)); if (sum >= need) { M.scatterFrom(svg, 16, .7); $('.vf p').textContent = S.kid ? 'ارتفعت بصوتك!' : 'تفتّحت بصوتك'; } }
+      if (!S.kid) svg.style.transform = `scale(${(1 + v * .12).toFixed(3)})`;
     });
   } catch { b.disabled = false; return toast('لم يُسمح باستعمال الميكروفون'); }
   if (me !== run || !b.isConnected) return stop(); mic = stop;
-  b.outerHTML = `<div class="vf">${shamsaSvg(c, '', true)}<p class="soft small" role="status">اقرأ الآن. لا يُسجَّل صوتك ولا يغادر الجهاز.</p></div>`; svg = $('.vf svg'); open = M.folded($$('.vf .petal'));
+  b.outerHTML = `<div class="vf">${S.kid ? K.sailSvg(c) : shamsaSvg(c, '', true)}<p class="soft small" role="status">اقرأ الآن. لا يُسجَّل صوتك ولا يغادر الجهاز.</p></div>`; svg = $('.vf svg'); open = S.kid ? p => { svg.style.transform = `translateY(${(70 * (1 - p)).toFixed(1)}px) rotate(${(8 * Math.sin(p * 14)).toFixed(1)}deg)`; } : M.folded($$('.vf .petal')); open(0);
 }
 function judge(s, g) {
   if (g < 2 && !s.again) S.hard++; if (g === 2 && !s.again) ses.firm++; if (g === 0) ses.slips++;
@@ -457,7 +518,7 @@ function lamp(s, c, i) {
 // The sheikh stops somewhere in the ayah: touch the last word he said.
 function stop(s, c, i) {
   const n = words(c, i).length, to = 2 + Math.floor(R() * (n - 2)), say = () => { M.ring($('.stage')); recite(c, i, { to }); };
-  frame('أين وقف الشيخ؟', 'استمع وتابع، ثم المس آخر كلمة قالها.', `<button class="orb small" id="orb" aria-label="إعادة الاستماع"><svg viewBox="-56 -56 112 112" aria-hidden="true"><circle r="50"/><circle r="36"/><path d="M-9 -15v30l25 -15z"/></svg></button>${ayah(c, i, { id: 'ay', cls: 'tap' })}`, `<p class="say" id="say" role="status">المس الدائرة لتعيد الاستماع</p><button class="btn plain" id="skip"${s.side ? ' hidden' : ''}>تخطٍّ</button>`);
+  frame('أين وقف الشيخ؟', 'استمع وتابع، ثم المس آخر كلمة قالها.', `<button class="orb small" id="orb" aria-label="إعادة الاستماع"><svg viewBox="-56 -56 112 112" aria-hidden="true"><circle r="50"/><circle r="36"/><path d="M-9 -15v30l25 -15z"/></svg></button>${speedBtn()}${ayah(c, i, { id: 'ay', cls: 'tap' })}`, `<p class="say" id="say" role="status">المس الدائرة لتعيد الاستماع</p><button class="btn plain" id="skip"${s.side ? ' hidden' : ''}>تخطٍّ</button>`);
   $('#orb').onclick = say; $('#skip').onclick = next; say();
   $$('#ay .w').forEach((w, j) => { w.setAttribute('role', 'button'); w.tabIndex = 0; w.onclick = () => {
     if ($('#nx')) return; if (j !== to - 1) { $('#say').textContent = j < to - 1 ? 'وقف بعدها، استمع مرة أخرى' : 'وقف قبلها، استمع مرة أخرى'; return say(); }

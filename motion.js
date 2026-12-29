@@ -72,7 +72,7 @@ export function scatter(x, y, n = 14, power = 1) {
         p.x += (p.vx + Math.sin(p.t * p.w + p.a) * 34) * dt; p.y += p.vy * dt; p.a += p.s * dt;
         if (p.y > innerHeight + 30 || p.t > 7) { list.splice(i, 1); continue; }
         g.save(); g.translate(p.x, p.y); g.rotate(p.a); g.scale(1, .25 + .75 * Math.abs(Math.cos(p.t * p.w))); g.globalAlpha = p.o * Math.min(1, (7 - p.t) / 1.2);
-        g.beginPath(); g.moveTo(-p.r, 0); g.quadraticCurveTo(0, -p.r * .8, p.r, 0); g.quadraticCurveTo(0, p.r * .8, -p.r, 0); g.fill(); g.restore();
+        g.beginPath(); if (document.documentElement.hasAttribute('data-kid')) { g.moveTo(0, -p.r); g.lineTo(p.r * .8, 0); g.lineTo(0, p.r * 1.5); g.lineTo(-p.r * .8, 0); } else { g.moveTo(-p.r, 0); g.quadraticCurveTo(0, -p.r * .8, p.r, 0); g.quadraticCurveTo(0, p.r * .8, -p.r, 0); } g.fill(); g.restore();
       }
       if (list.length) requestAnimationFrame(tick); else { c.remove(); removeEventListener('pointermove', wind); if (air === me) air = null; }
     };

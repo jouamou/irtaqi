@@ -29,9 +29,10 @@ The name comes from the hadith «يُقال لصاحب القرآن اقرأ و�
 - Celebrations are kept for real marks: a finished surah, 10, 25, 50 ayahs, 3, 7, 14 days. Petals can be thrown and pushed by hand, and are cleared before the next ayah is read.
 - The daily wird opens with a held button: stop, intend, begin.
 - Ayah size can be changed in Settings.
+- Grown-ups can hear the recitation at 1x, 1.5x or 2x, in the sheikh's own pitch, from the button beside every play button. Children always hear the original pace.
 
 ## Children and families
-Several learners can share one device, each with their own ladder and garden, and one shared total for the home. Learners are never ranked. A child gets larger text, shorter reviews, two choices instead of three, and hears each word they choose.
+Several learners can share one device, each with their own ladder and garden, and one shared total for the home. Learners are never ranked. The children's version is its own world, not a bigger copy: each surah is a kite that climbs with every ayah, and each ayah is a bow on its tail that loosens when a review is due. It has its own two colours, its own games (the finger that reads, gathering the clouds), three listens with a bow tied each time, shorter reviews, two choices instead of three, and a page for the parents with the ayahs worth listening to.
 
 ## Rewards and adab
 - Rewards are petals, rungs, flowers and sourced hadiths. Praise is for effort. No points, no ranking, no chance-based prizes. The app says plainly that reward is with Allah alone.
@@ -50,6 +51,6 @@ Several learners can share one device, each with their own ladder and garden, an
 Progress and learners' names stay in the browser. The voice flower asks for the microphone only when touched, measures loudness only, records nothing, and does not judge the recitation. The page's security policy allows one outside address, the recitation host. Save a copy from Settings now and then.
 
 ## Files
-`app.js` screens · `motion.js` animations · `cheer.js` praise, milestones and missions · `learn.js` learning logic · `quran.js` text, meaning and timings (generated) · `hadith.js` (generated) · `sw.js` offline use. Bump the version in `sw.js` when files are added. `tests/build-data.mjs` is the script that generated the data.
+`app.js` screens · `motion.js` animations · `kite.js` the children's kites · `cheer.js` praise, milestones and missions · `learn.js` learning logic · `quran.js` text, meaning and timings (generated) · `hadith.js` (generated) · `sw.js` offline use. Bump the version in `sw.js` when files are added. `tests/build-data.mjs` is the script that generated the data.
 
 Tests: `node --test "tests/*.test.mjs"`
