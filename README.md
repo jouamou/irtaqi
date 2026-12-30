@@ -34,7 +34,7 @@ The name comes from the hadith «يُقال لصاحب القرآن اقرأ و�
 ## Car mode
 The car on the home screen starts 10, 20 or 30 minutes of listening and repeating, by ear alone. Start it before driving off.
 - It opens with ayahs due for review, then takes up to five new ones: each three times, then joined to those before it.
-- The silence in the sheikh's teaching recitation is the turn to repeat. The sound never stops between ayahs, so it is made to go on with the screen off.
+- The turn to repeat is as long as the ayah itself. It is made by replaying the silence recorded after each ayah, so the player never stops and is made to go on with the screen off.
 - Steering wheel, headset and lock screen buttons work: pause, next ayah, hear it again.
 - The recitation is saved on the device before leaving, so a weak signal does not matter.
 - It keeps the day and counts reviews, and so counts towards the marks and treasures. Hearing is not memorising: new ayahs wait in the wird, and join the ladder once recited from memory.

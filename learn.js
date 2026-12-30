@@ -35,9 +35,10 @@ export function plan(S, Q, ORDER, day, extra = false) {
   const wait = S.heard.filter(k => !S.a[k]).map(k => k.split(':').map(Number)), f = nextNew(S, Q, ORDER, Math.max(0, n - (extra ? 0 : wait.length))).filter(([c, i]) => !S.heard.includes(`${c}:${i}`));
   return { review: all.slice(0, cap), left: Math.max(0, all.length - cap), fresh: [...wait, ...f] };
 }
-// Car mode: what to hear and repeat, in order, for about so many minutes. The teaching recitation leaves its own silence
-// after each ayah, so a file lasts a little over twice its words.
-export const span = (Q, k) => { const [c, i] = k.split(':'); return Q[c].a[i].t.at(-1) * 2.1 + 1500; };
+// Car mode: what to hear and repeat, in order, for about so many minutes. The turn to repeat lasts as long as the ayah and a
+// second more. The recording itself leaves only three or four seconds, enough for short ayahs alone.
+export const TAIL = 3500;
+export const span = (Q, k) => { const [c, i] = k.split(':'); const t = Q[c].a[i].t.at(-1); return t + Math.max(TAIL, t + 1000); };
 export function drive(S, Q, ORDER, day, min) {
   const full = min * 6e4 * rate(S), list = []; let t = 0;
   const add = k => { if (t < full) { list.push(k); t += span(Q, k); } };

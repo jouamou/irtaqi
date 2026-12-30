@@ -577,8 +577,8 @@ function after(s, c, i) {
 }
 
 /* ---------- car mode ---------- */
-// Listen and repeat by ear alone. The sheikh's own silence after each ayah is the turn to repeat, so one file follows
-// another without a break in the sound, and it goes on with the screen off. No ayah is shown: nothing to read on the road.
+// Listen and repeat by ear alone. The silence recorded after each ayah is the turn to repeat, played again until the turn is
+// long enough. So the player never stops and no clock is needed, and it goes on with the screen off. No ayah is shown: nothing to read on the road.
 let road = null; const kept = new Set();
 function garage() {
   hush(); dress(true, true); const p = L.drive(S, Q, ORDER, day(), S.road), all = [...new Set(p.list)], c = p.fresh.length && at(p.fresh[0])[0];
@@ -593,22 +593,26 @@ function garage() {
 }
 function ride({ list }) {
   hush(); const me = run, ms = navigator.mediaSession, times = {}, left = list.map(k => L.span(Q, k)); for (let x = left.length - 2; x >= 0; x--) left[x] += left[x + 1];
-  let n = 0, lost = false; road = true;
+  let n = 0, lost = false, owed = null; road = true;
   app.innerHTML = `<div class="ses car"><div class="top"><button class="ib" id="quit" aria-label="إنهاء الطريق">${ic('x')}</button><div class="way"><div class="prog" aria-hidden="true"><i></i></div></div></div><div class="lead"><h1 id="now">استمع</h1><p id="spot"></p></div><div class="stage"><button class="orb wheel" id="pp"><svg viewBox="-56 -56 112 112" aria-hidden="true"><circle r="50"/><path transform="translate(-24 -24) scale(2)" d="${I.pause}"/></svg></button></div><div class="act"><p class="say" id="say" role="status"></p><div class="duo"><button class="btn alt" id="re">أعدها</button><button class="btn alt" id="nx">التالية</button></div></div></div>`;
   scrollTo(0, 0); const turn = on => { $('#now').textContent = on ? 'ردّد الآن' : 'استمع'; $('.car').classList.toggle('mine', on); };
   const face = () => { if (me !== run) return; const off = au.paused || lost; $('#pp path').setAttribute('d', off ? I.play : I.pause); $('#pp').setAttribute('aria-label', off ? 'متابعة' : 'إيقاف مؤقت'); if (ms) ms.playbackState = off ? 'paused' : 'playing'; };
   const go = () => { lost = false; $('#say').textContent = ''; if (au.error) return play(n); au.play().catch(() => face()); };
   const play = x => {
-    if (x >= list.length) return arrive(times); n = x; lost = false; const [c, i] = at(list[n]), m = Math.max(1, Math.round(left[n] / 6e4 / L.rate(S)));
+    if (x >= list.length) return arrive(times); n = x; lost = false; owed = null; const [c, i] = at(list[n]), m = Math.max(1, Math.round(left[n] / 6e4 / L.rate(S)));
     turn(false); $('#say').textContent = ''; $('#spot').textContent = `${place(c, i)}. بقي نحو ${m === 1 ? 'دقيقة' : m === 2 ? 'دقيقتين' : `${ar(m)} ${m <= 10 ? 'دقائق' : 'دقيقة'}`}.`; $('.prog i').style.transform = `scaleX(${n / list.length})`;
     if (ms && window.MediaMetadata) ms.metadata = new MediaMetadata({ title: `سورة ${place(c, i)}`, artist: 'الشيخ محمود خليل الحصري', album: 'ارتقِ', artwork: [{ src: 'icon-512.png', sizes: '512x512', type: 'image/png' }] });
     au.src = url(c, i); tempo(); go();
   };
-  const skip = () => { let x = n + 1; while (list[x] === list[n]) x++; play(x); }, again = () => { if (au.error) return play(n); au.currentTime = 0; turn(false); go(); };
+  const skip = () => { let x = n + 1; while (list[x] === list[n]) x++; play(x); }, again = () => { if (au.error) return play(n); owed = null; au.currentTime = 0; turn(false); go(); };
   tempo = () => { au.defaultPlaybackRate = au.playbackRate = L.rate(S); };
   au.onplay = au.onpause = () => { if (!au.ended) face(); };
   au.ontimeupdate = () => { if (me === run) turn(au.currentTime * 1000 > Q[at(list[n])[0]].a[at(list[n])[1]].t.at(-1) + 250); };
-  au.onended = () => { if (me !== run) return; const k = list[n]; times[k] = (times[k] || 0) + 1; L.repeated(S, k, times[k], day()); save(); play(n + 1); };
+  au.onended = () => {
+    if (me !== run) return; const k = list[n], said = Q[at(k)[0]].a[at(k)[1]].t.at(-1) / 1000; owed ??= said + 1 - (au.duration - said);
+    if (owed > .4) { const from = Math.max(said + 1, au.duration - owed); if (au.duration - from > .3) { owed -= au.duration - from; au.currentTime = from; return go(); } }
+    times[k] = (times[k] || 0) + 1; L.repeated(S, k, times[k], day()); save(); play(n + 1);
+  };
   // No signal: go on with what is already on the device, or wait for the signal to return.
   au.onerror = () => { if (me !== run) return; kept.delete(list[n]); const x = list.findIndex((k, j) => j > n && kept.has(k)); if (x > 0) return play(x); lost = true; face(); $('#say').textContent = 'انقطع الاتصال. تتابع التلاوة حين يعود.'; };
   const back = () => { if (me === run && lost) play(n); }; addEventListener('online', back);
