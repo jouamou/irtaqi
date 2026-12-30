@@ -3,9 +3,11 @@ import { cleanFeats } from './cheer.js';
 export const GAPS = [1, 2, 5, 12, 30, 60, 120];
 // How fast the recitation plays. Grown-ups choose; children always hear it as the sheikh read it.
 export const RATES = [1, 1.5, 2], rate = S => S.kid ? 1 : S.rate, faster = r => RATES[(RATES.indexOf(r) + 1) % RATES.length];
+// Minutes on the road.
+export const ROADS = [10, 20, 30];
 export const CAP = 15, KID_CAP = 10, HEAVY = 30;
 export const today = (d = new Date()) => Math.floor((d.getTime() - d.getTimezoneOffset() * 6e4) / 864e5);
-export const fresh = () => ({ v: 1, cur: 1, goal: 1, when: '', size: 1, rate: 1, a: {}, days: {}, rev: 0, hard: 0, gems: [], feats: [], kid: false, good: 0, goodDay: 0, lately: [], ready: false });
+export const fresh = () => ({ v: 1, cur: 1, goal: 1, when: '', size: 1, rate: 1, a: {}, days: {}, rev: 0, hard: 0, gems: [], feats: [], kid: false, good: 0, goodDay: 0, lately: [], heard: [], road: 20, ready: false });
 
 // b: how firm (index in GAPS), l: last recited, d: due. g: 2 firm, 1 hesitated, 0 forgot.
 export function grade(x, g, day) {
@@ -29,7 +31,33 @@ export const nextNew = (S, Q, ORDER, n) => {
 export function plan(S, Q, ORDER, day, extra = false) {
   const all = due(S, day), cap = S.kid ? KID_CAP : CAP, learnt = S.days[day]?.[0] || 0;
   const n = extra ? 1 : all.length > HEAVY ? 0 : Math.max(0, S.goal - learnt);
-  return { review: all.slice(0, cap), left: Math.max(0, all.length - cap), fresh: nextNew(S, Q, ORDER, n) };
+  // Ayahs repeated in the car are waiting to be recited from memory, so they come on top of the daily goal.
+  const wait = S.heard.filter(k => !S.a[k]).map(k => k.split(':').map(Number)), f = nextNew(S, Q, ORDER, Math.max(0, n - (extra ? 0 : wait.length))).filter(([c, i]) => !S.heard.includes(`${c}:${i}`));
+  return { review: all.slice(0, cap), left: Math.max(0, all.length - cap), fresh: [...wait, ...f] };
+}
+// Car mode: what to hear and repeat, in order, for about so many minutes. The teaching recitation leaves its own silence
+// after each ayah, so a file lasts a little over twice its words.
+export const span = (Q, k) => { const [c, i] = k.split(':'); return Q[c].a[i].t.at(-1) * 2.1 + 1500; };
+export function drive(S, Q, ORDER, day, min) {
+  const full = min * 6e4 * rate(S), list = []; let t = 0;
+  const add = k => { if (t < full) { list.push(k); t += span(Q, k); } };
+  // New: up to five ayahs that follow each other in one surah.
+  const nu = nextNew(S, Q, ORDER, 5).filter(([, i], x, l) => i === l[0][1] + x), [c, from] = nu[0] || [], join = nu.map(([c, i]) => `${c}:${i}`);
+  // Old: those due first, then the least firm. Taken five at a time, each five in the order of the mushaf.
+  const old = [...new Set([...due(S, day), ...Object.keys(S.a).sort((p, q) => S.a[p].b - S.a[q].b || S.a[p].l - S.a[q].l)])]; let o = 0;
+  const some = () => { const at = k => { const [c, i] = k.split(':').map(Number); return ORDER.indexOf(c) * 1000 + i; }; old.slice(o, o + 5).sort((p, q) => at(p) - at(q)).forEach(add); o += 5; if (o >= old.length) o = 0; };
+  if (nu.length && old.length) do some(); while (o && t < full / 3);
+  // Each new ayah three times, then together with those before it.
+  const tie = from > 0 ? [`${c}:${from - 1}`] : []; join.forEach((k, x) => { add(k); add(k); add(k); if (x || tie.length) [...tie, ...join.slice(0, x + 1)].forEach(add); });
+  while (t < full) { if (old.length) some(); join.forEach(add); }
+  const met = new Set(list);
+  return { list, fresh: join.filter(k => met.has(k)), old: [...met].filter(k => S.a[k]).length };
+}
+// One ayah heard and repeated to its end. A known one counts as a review, once a drive; a new one waits, after three times,
+// to be recited from memory, and only then becomes learnt. The day is kept either way.
+export function repeated(S, k, times, day) {
+  const d = (S.days[day] ??= [0, 0]);
+  if (S.a[k]) { if (times === 1) { S.rev++; d[1]++; } } else if (times >= 3 && !S.heard.includes(k)) S.heard.push(k);
 }
 export const bare = s => s.replace(/[^\u0621-\u064A\u0671]/g, '').replace(/[أإآٱ]/g, 'ا');
 const shuffle = (a, r) => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -104,6 +132,7 @@ export function clean(x, Q, ORDER) {
   o.cur = ORDER.includes(x.cur) ? x.cur : 1; o.goal = int(x.goal, 1, 5, 1); o.size = int(x.size, 1, 3, 1); o.rate = RATES.includes(x.rate) ? x.rate : 1; o.rev = int(x.rev, 0, 1e7, 0); o.hard = int(x.hard, 0, 1e7, 0);
   o.when = typeof x.when === 'string' && /^[a-z]{0,8}$/.test(x.when) ? x.when : ''; o.ready = x.ready === true;
   o.kid = x.kid === true; o.good = int(x.good, 0, 1e6, 0); o.goodDay = int(x.goodDay, 0, 99999, 0); o.feats = cleanFeats(x.feats); o.lately = (Array.isArray(x.lately) ? x.lately : []).filter(g => GAMES.includes(g)).slice(-4);
+  o.road = ROADS.includes(x.road) ? x.road : 20; o.heard = ORDER.flatMap(c => Q[c].a.map((_, i) => `${c}:${i}`)).filter(k => Array.isArray(x.heard) && x.heard.includes(k) && !o.a[k]);
   o.gems = GEMS.map(g => g[0]).filter(k => Array.isArray(x.gems) && x.gems.includes(k));
   return o;
 }

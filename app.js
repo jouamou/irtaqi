@@ -28,7 +28,7 @@ let toastT; function toast(m) { const t = $('#toast'); t.textContent = m; t.clas
 const at = k => k.split(':').map(Number), key = (c, i) => `${c}:${i}`, words = (c, i) => Q[c].a[i].w.split('|');
 
 /* ---------- drawing ---------- */
-const I = { gear: 'M4 7h9M19 7h1M4 17h1M11 17h9M16 4.5v5M8 14.5v5', x: 'M6 6l12 12M18 6L6 18', play: 'M8 5.500v13l11-6.500z', stop: 'M7 7h10v10H7z', ladder: 'M7 3v18M17 3v18M7 7.500h10M7 12h10M7 16.500h10', sun: 'M12 3c2 3 2 5 0 7-2-2-2-4 0-7zM12 21c2-3 2-5 0-7-2 2-2 4 0 7zM3 12c3-2 5-2 7 0-2 2-4 2-7 0zM21 12c-3-2-5-2-7 0 2 2 4 2 7 0z', knot: 'M3 12h5M16 12h5M8 12a4 4 0 118 0 4 4 0 11-8 0z', down: 'M7 10l5 5 5-5', flower: 'M12 21v-9M12 12c-4 0-6-2-6-6 4 0 6 2 6 6zM12 12c4 0 6-2 6-6-4 0-6 2-6 6zM12 18c-2.500 0-4-1-4.500-3M12 18c2.500 0 4-1 4.500-3', kite: 'M12 2l6 7-6 10-6-10zM6 9h12M12 2v17M12 19c3 0 0 3 3 3', fast: 'M3 5.500v13l9-6.500zM12 5.500v13l9-6.500z', two: 'M8 20v-7M8 13c-3 0-4.500-1.700-4.500-5C6.500 8 8 9.700 8 13zM8 13c3 0 4.500-1.700 4.500-5C9.500 8 8 9.700 8 13zM17 20v-5M17 15c-2 0-3-1.200-3-3.500 2 0 3 1.200 3 3.500zM17 15c2 0 3-1.200 3-3.500-2 0-3 1.200-3 3.500z' };
+const I = { car: 'M3.500 17v-4.500l2-5.500c.3-.8.900-1.200 1.700-1.200h9.600c.8 0 1.400.4 1.700 1.200l2 5.500V17zM3.500 12.500h17M5.500 17v2.500M18.500 17v2.500M7 14.800h1.500M15.500 14.800H17', pause: 'M7 5.500h3.500v13H7zM13.500 5.500H17v13h-3.500z', gear: 'M4 7h9M19 7h1M4 17h1M11 17h9M16 4.5v5M8 14.5v5', x: 'M6 6l12 12M18 6L6 18', play: 'M8 5.500v13l11-6.500z', stop: 'M7 7h10v10H7z', ladder: 'M7 3v18M17 3v18M7 7.500h10M7 12h10M7 16.500h10', sun: 'M12 3c2 3 2 5 0 7-2-2-2-4 0-7zM12 21c2-3 2-5 0-7-2 2-2 4 0 7zM3 12c3-2 5-2 7 0-2 2-4 2-7 0zM21 12c-3-2-5-2-7 0 2 2 4 2 7 0z', knot: 'M3 12h5M16 12h5M8 12a4 4 0 118 0 4 4 0 11-8 0z', down: 'M7 10l5 5 5-5', flower: 'M12 21v-9M12 12c-4 0-6-2-6-6 4 0 6 2 6 6zM12 12c4 0 6-2 6-6-4 0-6 2-6 6zM12 18c-2.500 0-4-1-4.500-3M12 18c2.500 0 4-1 4.500-3', kite: 'M12 2l6 7-6 10-6-10zM6 9h12M12 2v17M12 19c3 0 0 3 3 3', fast: 'M3 5.500v13l9-6.500zM12 5.500v13l9-6.500z', two: 'M8 20v-7M8 13c-3 0-4.500-1.700-4.500-5C6.500 8 8 9.700 8 13zM8 13c3 0 4.500-1.700 4.500-5C9.500 8 8 9.700 8 13zM17 20v-5M17 15c-2 0-3-1.200-3-3.500 2 0 3 1.200 3 3.500zM17 15c2 0 3-1.200 3-3.500-2 0-3 1.200-3 3.500z' };
 const ic = k => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="${I[k]}"/></svg>`;
 const f1 = n => n.toFixed(1), pol = (r, a) => `${f1(r * Math.sin(a))} ${f1(-r * Math.cos(a))}`;
 // The shamsa has exactly one petal per ayah, so every surah gets its own.
@@ -161,7 +161,7 @@ function home(end) {
     if (S.kid && !end.full && !(end.passed && !k && !end.rev)) h = k ? 'ارتفعت طائرتك!' : 'طائرتك ثابتة في السماء';
     t = word(end); b = `<button class="btn" id="ok">${end.gem ? (S.kid ? 'هدية تنتظرك' : 'برعم جديد ينتظرك') : 'تم'}</button>`;
   } else if (n) {
-    const min = Math.max(1, Math.round(p.review.length * .35 + p.fresh.length * 2.3));
+    const min = Math.max(1, Math.round(p.review.length * .35 + p.fresh.reduce((t, f) => t + (S.heard.includes(key(...f)) ? .6 : 2.3), 0)));
     h = away ? 'أهلًا بعودتك' : who() ? `ورد ${esc(who())}` : 'ورد اليوم'; t = `${tasks(p.review.length, p.fresh.length)}. ${min === 1 ? 'نحو دقيقة' : min === 2 ? 'نحو دقيقتين' : `نحو ${ar(min)} ${min <= 10 ? 'دقائق' : 'دقيقة'}`}${S.when && !away ? `، ${WHEN[S.when]}` : ''}.`;
     if (S.kid && !away) h = who() ? `هيا نطير يا ${esc(who())}` : 'هيا نطير';
     b = `<button class="btn" id="go">${S.kid ? 'هيا!' : 'بدء الورد'}</button>`;
@@ -171,8 +171,8 @@ function home(end) {
     t = todo ? C.mission(day(), S.kid, Q[c].name) : `غدًا: ${tasks(tm.review.length, tm.fresh.length) || 'لا شيء مستحق'}.${f ? ` والآية الجديدة تبدأ بكلمة <span class="quran peek">${words(...f)[0]}</span>` : ''}`;
     b = todo ? `<div class="duo"><button class="btn" id="did">أنجزتها</button>${extra}</div>` : extra;
   }
-  app.innerHTML = `<div class="home"><div class="top"><button class="where" id="where" aria-label="سورة ${Q[c].name}، تفاصيل السورة"><span>${Q[c].name} <small>${!got ? count(size, AYAT) : rest && rest < 4 ? `بقيت ${count(rest, AYAT)}` : `${ar(got)} من ${ar(size)}`}</small></span></button><button class="ib" id="fam" aria-label="المتعلّمون في هذا الجهاز">${ic('two')}</button></div>${scene(c, end?.fresh)}<section class="panel" aria-live="polite"><h2>${h}</h2><p>${t}</p>${b}</section></div>`;
-  $('#where').onclick = () => sura(c); $('#fam').onclick = family;
+  app.innerHTML = `<div class="home"><div class="top"><button class="where" id="where" aria-label="سورة ${Q[c].name}، تفاصيل السورة"><span>${Q[c].name} <small>${!got ? count(size, AYAT) : rest && rest < 4 ? `بقيت ${count(rest, AYAT)}` : `${ar(got)} من ${ar(size)}`}</small></span></button><button class="ib" id="car" aria-label="وضع السيارة">${ic('car')}</button><button class="ib" id="fam" aria-label="المتعلّمون في هذا الجهاز">${ic('two')}</button></div>${scene(c, end?.fresh)}<section class="panel" aria-live="polite"><h2>${h}</h2><p>${t}</p>${b}</section></div>`;
+  $('#where').onclick = () => sura(c); $('#fam').onclick = family; $('#car').onclick = garage;
   const gust = S.kid && K.fly($('.scene'), k => ayahSheet(...at(k))), pluck = S.kid || M.strings($('.scene'), k => ayahSheet(...at(k)));
   if (S.kid) { if (end) setTimeout(() => { if (!$('.kite')) return; gust(); M.scatterFrom($('.kite'), 10 + 6 * end.fresh.length, .8); }, 900); }
   else if (end?.fresh.length) { M.climb($('.rungs'), 250 / Math.min(6, size)); end.fresh.forEach((i, n) => setTimeout(() => { pluck(key(c, i)); if (!n) M.scatterFrom($('.fresh .line'), 10 + 4 * end.fresh.length, .8); }, 1050 + n * 140)); }
@@ -339,7 +339,8 @@ function still(p) {
 }
 // The same ayah is met in different ways, and nobody can tell which comes next.
 const R = Math.random, learn = (c, i) => {
-  const k = key(c, i), n = words(c, i).length, g = L.draw(n, { heard: !!L.heard(Q, c, i), kid: S.kid, lately: S.lately }); L.remember(S, g);
+  const k = key(c, i), n = words(c, i).length; if (S.heard.includes(k)) return [{ t: 'recite', k }]; // heard in the car already
+  const g = L.draw(n, { heard: !!L.heard(Q, c, i), kid: S.kid, lately: S.lately }); L.remember(S, g);
   return [{ t: 'listen', k }, ...g.map(t => t === 'veil' ? { t, k, r: 1 } : t === 'veil2' ? { t: 'veil', k, r: 2 } : { t, k }), { t: 'recite', k }];
 };
 const ask = k => { const n = words(...at(k)).length, x = R(); return { t: 'recite', k, old: true, cut: n > 3 && x < .3, hint: !S.kid && n > 2 && x > .8 }; };
@@ -575,7 +576,58 @@ function after(s, c, i) {
   });
 }
 
+/* ---------- car mode ---------- */
+// Listen and repeat by ear alone. The sheikh's own silence after each ayah is the turn to repeat, so one file follows
+// another without a break in the sound, and it goes on with the screen off. No ayah is shown: nothing to read on the road.
+let road = null; const kept = new Set();
+function garage() {
+  hush(); dress(true, true); const p = L.drive(S, Q, ORDER, day(), S.road), all = [...new Set(p.list)], c = p.fresh.length && at(p.fresh[0])[0];
+  app.innerHTML = `<div class="ses car"><div class="top"><button class="ib" id="quit" aria-label="رجوع">${ic('x')}</button></div><div class="lead"><h1 tabindex="-1">وضع السيارة</h1><p>يقرأ الشيخ آية، ثم يسكت لتردّدها. لا تحتاج إلى النظر ولا إلى اللمس، ويستمر والشاشة مطفأة.</p></div><div class="stage"><p class="what">${tasks(p.old, p.fresh.length)}${c ? `<br><span class="soft">الجديد من سورة ${Q[c].name}</span>` : ''}</p><div id="rd">${seg('مدة الطريق', L.ROADS.map(m => [m, `${ar(m)} دقيقة`.replace(/^١٠ دقيقة/, '١٠ دقائق')]), S.road)}</div><p class="soft small" id="net" role="status"></p></div><div class="act"><p class="say">ابدأ قبل أن تتحرك، ثم ضع الهاتف جانبًا.</p><button class="btn" id="go">ابدأ الطريق</button></div></div>`;
+  scrollTo(0, 0); $('.lead h1').focus({ preventScroll: true });
+  $('#quit').onclick = render; pick($('#rd .chips'), v => { S.road = +v; save(); garage(); }); $('#go').onclick = () => ride(p);
+  // Everything needed is brought in before leaving, so a weak signal on the road does no harm.
+  if (navigator.serviceWorker?.controller) {
+    const box = $('.car'), here = () => box.isConnected, say = () => { if (here()) { const n = all.filter(k => kept.has(k)).length; $('#net').textContent = n === all.length ? 'التلاوة محفوظة في الجهاز، ولا تحتاج إلى الإنترنت في الطريق.' : `تُحفظ التلاوة للطريق: ${ar(n)} من ${ar(all.length)}`; } };
+    say(); all.reduce((q, k) => q.then(() => { if (kept.has(k) || (!here() && !road)) return; return fetch(url(...at(k))).then(async r => { if (r.ok) { await r.arrayBuffer(); kept.add(k); say(); } }, () => {}); }), Promise.resolve());
+  }
+}
+function ride({ list }) {
+  hush(); const me = run, ms = navigator.mediaSession, times = {}, left = list.map(k => L.span(Q, k)); for (let x = left.length - 2; x >= 0; x--) left[x] += left[x + 1];
+  let n = 0, lost = false; road = true;
+  app.innerHTML = `<div class="ses car"><div class="top"><button class="ib" id="quit" aria-label="إنهاء الطريق">${ic('x')}</button><div class="way"><div class="prog" aria-hidden="true"><i></i></div></div></div><div class="lead"><h1 id="now">استمع</h1><p id="spot"></p></div><div class="stage"><button class="orb wheel" id="pp"><svg viewBox="-56 -56 112 112" aria-hidden="true"><circle r="50"/><path transform="translate(-24 -24) scale(2)" d="${I.pause}"/></svg></button></div><div class="act"><p class="say" id="say" role="status"></p><div class="duo"><button class="btn alt" id="re">أعدها</button><button class="btn alt" id="nx">التالية</button></div></div></div>`;
+  scrollTo(0, 0); const turn = on => { $('#now').textContent = on ? 'ردّد الآن' : 'استمع'; $('.car').classList.toggle('mine', on); };
+  const face = () => { if (me !== run) return; const off = au.paused || lost; $('#pp path').setAttribute('d', off ? I.play : I.pause); $('#pp').setAttribute('aria-label', off ? 'متابعة' : 'إيقاف مؤقت'); if (ms) ms.playbackState = off ? 'paused' : 'playing'; };
+  const go = () => { lost = false; $('#say').textContent = ''; if (au.error) return play(n); au.play().catch(() => face()); };
+  const play = x => {
+    if (x >= list.length) return arrive(times); n = x; lost = false; const [c, i] = at(list[n]), m = Math.max(1, Math.round(left[n] / 6e4 / L.rate(S)));
+    turn(false); $('#say').textContent = ''; $('#spot').textContent = `${place(c, i)}. بقي نحو ${m === 1 ? 'دقيقة' : m === 2 ? 'دقيقتين' : `${ar(m)} ${m <= 10 ? 'دقائق' : 'دقيقة'}`}.`; $('.prog i').style.transform = `scaleX(${n / list.length})`;
+    if (ms && window.MediaMetadata) ms.metadata = new MediaMetadata({ title: `سورة ${place(c, i)}`, artist: 'الشيخ محمود خليل الحصري', album: 'ارتقِ', artwork: [{ src: 'icon-512.png', sizes: '512x512', type: 'image/png' }] });
+    au.src = url(c, i); tempo(); go();
+  };
+  const skip = () => { let x = n + 1; while (list[x] === list[n]) x++; play(x); }, again = () => { if (au.error) return play(n); au.currentTime = 0; turn(false); go(); };
+  tempo = () => { au.defaultPlaybackRate = au.playbackRate = L.rate(S); };
+  au.onplay = au.onpause = () => { if (!au.ended) face(); };
+  au.ontimeupdate = () => { if (me === run) turn(au.currentTime * 1000 > Q[at(list[n])[0]].a[at(list[n])[1]].t.at(-1) + 250); };
+  au.onended = () => { if (me !== run) return; const k = list[n]; times[k] = (times[k] || 0) + 1; L.repeated(S, k, times[k], day()); save(); play(n + 1); };
+  // No signal: go on with what is already on the device, or wait for the signal to return.
+  au.onerror = () => { if (me !== run) return; kept.delete(list[n]); const x = list.findIndex((k, j) => j > n && kept.has(k)); if (x > 0) return play(x); lost = true; face(); $('#say').textContent = 'انقطع الاتصال. تتابع التلاوة حين يعود.'; };
+  const back = () => { if (me === run && lost) play(n); }; addEventListener('online', back);
+  // Buttons on the steering wheel, the headset and the lock screen.
+  const keys = { play: go, pause: () => au.pause(), nexttrack: skip, previoustrack: again }, wire = on => { for (const k in keys) try { ms?.setActionHandler(k, on ? keys[k] : null); } catch { /* not offered here */ } };
+  wire(true); stopNow = () => { road = null; wire(false); if (ms) { ms.metadata = null; ms.playbackState = 'none'; } au.onplay = au.onpause = au.ontimeupdate = null; removeEventListener('online', back); };
+  $('#pp').onclick = () => au.paused || lost ? go() : au.pause(); $('#nx').onclick = skip; $('#re').onclick = again; $('#quit').onclick = () => arrive(times);
+  play(0);
+}
+// The end of the road: what was repeated counts, and new ayahs wait in the wird to be recited from memory.
+function arrive(times) {
+  hush(); const ks = Object.keys(times); if (!ks.length) return render();
+  const nu = ks.filter(k => !S.a[k] && S.heard.includes(k)).length, old = ks.filter(k => S.a[k]).length, gem = L.nextGem(S, Q, ORDER); if (gem) S.gems.push(gem);
+  const hit = C.reached(S), f = { ayahs: hit.ayahs && L.total(S), days: hit.days && L.dayCount(S) }; C.mark(S); save(); tab = 'home'; dress(true, true);
+  app.innerHTML = `<div class="ses car"><div class="stage"><div class="lead"><h1 tabindex="-1">تقبّل الله منك</h1><p>ردّدت ${count(ks.length, AYAT_G)} في الطريق.${old ? ` حُسبت لك مراجعة ${count(old, AYAT_G)}.` : ''}</p>${nu ? `<p>${nu === 1 ? 'والآية الجديدة تنتظرك في الورد: سمّعها من حفظك لتصعد بها' : 'والآيات الجديدة تنتظرك في الورد: سمّعها من حفظك لتصعد بها'}.</p>` : ''}</div></div><div class="act"><button class="btn" id="ok">${gem ? S.kid ? 'هدية تنتظرك' : 'برعم جديد ينتظرك' : 'تم'}</button></div></div>`;
+  $('.lead h1').focus({ preventScroll: true }); const last = () => gem ? bud(gem) : render(); $('#ok').onclick = () => f.ayahs || f.days ? feast(f, last) : last();
+}
+
 document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches?.('span.w[role=button]')) { e.preventDefault(); e.target.click(); } });
-let seen = day(); document.addEventListener('visibilitychange', () => { if (document.hidden) hush(); else if (!ses && !dlg.open && S.ready && seen !== day()) { seen = day(); render(); } });
+let seen = day(); document.addEventListener('visibilitychange', () => { if (document.hidden) { if (!road) hush(); } else if (!ses && !road && !dlg.open && S.ready && seen !== day()) { seen = day(); render(); } });
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 render();

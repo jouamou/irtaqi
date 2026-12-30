@@ -109,6 +109,9 @@ body.bare main{padding-bottom:env(safe-area-inset-bottom)}
 .stage.dark{touch-action:none;user-select:none;-webkit-user-select:none;cursor:none}.dark .w{transition:opacity .12s linear}.dark.lit{cursor:auto}.lit .w{transition:opacity .5s ease}
 .glow{position:absolute;left:0;top:0;width:180px;height:180px;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--ink) 26%,transparent),transparent 68%);opacity:0;pointer-events:none;z-index:-1;transition:opacity .3s ease}.lit .glow{opacity:0!important}
 .orb.small svg{width:88px;height:88px}
+/* car mode: one very large button, filled when it is the listener's turn */
+.car .lead h1{font-size:min(13vw,60px);margin-bottom:8px}.car .what{font-size:21px;font-weight:600}.car .chips{justify-content:center}.car .chip{min-height:54px;font-size:17px}.car .duo .btn{min-height:84px;font-size:21px}.car .lead p{font-size:18px}
+.wheel{border-radius:50%}.wheel svg{width:min(74vw,320px,42dvh);height:auto}.wheel circle{stroke:var(--ink);stroke-width:2;transition:fill .3s ease}.mine .wheel circle{fill:var(--ink)}.wheel path{transition:fill .3s ease}.mine .wheel path{fill:var(--ground)}
 /* recitation speed: filled when faster than usual */
 .player{display:flex;align-items:center;justify-content:center;gap:10px}.speed{display:flex;align-items:center;gap:8px;min-height:52px;padding:0 16px;border-radius:8px;box-shadow:inset 0 0 0 1.5px var(--line);font-weight:700;font-size:18px;font-variant-numeric:tabular-nums;transition:transform .14s var(--out),background-color .15s ease}.speed .ic{fill:currentColor;stroke:none;width:26px;height:26px}.speed span{min-width:2.3em;text-align:center}.speed[data-fast]{background:var(--act);color:var(--onact);box-shadow:none}.speed:active{transform:scale(.97)}
 /* the children's version: its own two colours, a day sky and a sun yellow */

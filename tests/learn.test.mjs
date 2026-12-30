@@ -58,3 +58,17 @@ test('children have their own games, and grown-ups never get them', () => {
   assert.deepEqual([...kids].sort(), ['ear', 'fill', 'gap', 'gather', 'lamp', 'stop', 'touch']); assert.ok(!grown.has('touch') && !grown.has('gather')); for (const g of ['veil', 'veil2', 'letters', 'vanish']) assert.ok(grown.has(g) && !kids.has(g));
   for (let x = 0; x < 200; x++) { const g = L.draw(20, { kid: true }); assert.equal(g.length, 2); assert.ok(!g.includes('touch') && !g.includes('gather')); }
 });
+test('car mode: fills the time, new ayahs three times and then joined, old ones first', () => {
+  const len = l => l.reduce((t, k) => t + L.span(Q, k), 0) / 6e4, S = L.fresh();
+  for (const m of L.ROADS) { const p = L.drive(S, Q, ORDER, 100, m); assert.ok(len(p.list) >= m && len(p.list) < m + 1.5, `${m} ${len(p.list)}`); }
+  let p = L.drive(S, Q, ORDER, 100, 20); assert.deepEqual(p.list.slice(0, 8), ['1:0', '1:0', '1:0', '1:1', '1:1', '1:1', '1:0', '1:1']); assert.equal(p.fresh.length, 5); assert.equal(p.old, 0);
+  ['1:0', '1:1', '1:2'].forEach(k => S.a[k] = L.grade(null, 2, 99)); p = L.drive(S, Q, ORDER, 100, 20); assert.deepEqual(p.list.slice(0, 8), ['1:0', '1:1', '1:2', '1:3', '1:3', '1:3', '1:2', '1:3']); assert.equal(p.old, 3);
+  for (const c of ORDER) Q[c].a.forEach((_, i) => S.a[`${c}:${i}`] = L.grade(null, 2, 99)); p = L.drive(S, Q, ORDER, 100, 30); assert.deepEqual(p.fresh, []); assert.ok(p.old > 30);
+  assert.ok(len(L.drive({ ...L.fresh(), rate: 2 }, Q, ORDER, 100, 10).list) >= 20);
+});
+test('car mode counts: day kept, one review per ayah a drive, new ayahs wait to be recited', () => {
+  const S = L.fresh(); S.a['1:0'] = L.grade(null, 2, 99); for (const n of [1, 2, 3]) { L.repeated(S, '1:0', n, 100); L.repeated(S, '1:1', n, 100); L.repeated(S, '1:2', n, 100); }
+  assert.equal(S.rev, 1); assert.deepEqual(S.days[100], [0, 1]); assert.deepEqual(S.heard, ['1:1', '1:2']); assert.equal(L.total(S), 1);
+  assert.deepEqual(L.plan(S, Q, ORDER, 100).fresh, [[1, 1], [1, 2]]); S.a['1:1'] = L.grade(null, 2, 100); assert.deepEqual(L.plan(S, Q, ORDER, 100).fresh, [[1, 2]]);
+  assert.deepEqual(L.clean({ ...S, heard: ['1:1', '1:2', '<b>'], road: 7 }, Q, ORDER).heard, ['1:2']); assert.equal(L.clean({ road: 7 }, Q, ORDER).road, 20);
+});

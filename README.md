@@ -31,6 +31,14 @@ The name comes from the hadith «يُقال لصاحب القرآن اقرأ و�
 - Ayah size can be changed in Settings.
 - Grown-ups can hear the recitation at 1x, 1.5x or 2x, in the sheikh's own pitch, from the button beside every play button. Children always hear the original pace.
 
+## Car mode
+The car on the home screen starts 10, 20 or 30 minutes of listening and repeating, by ear alone. Start it before driving off.
+- It opens with ayahs due for review, then takes up to five new ones: each three times, then joined to those before it.
+- The silence in the sheikh's teaching recitation is the turn to repeat. The sound never stops between ayahs, so it is made to go on with the screen off.
+- Steering wheel, headset and lock screen buttons work: pause, next ayah, hear it again.
+- The recitation is saved on the device before leaving, so a weak signal does not matter.
+- It keeps the day and counts reviews, and so counts towards the marks and treasures. Hearing is not memorising: new ayahs wait in the wird, and join the ladder once recited from memory.
+
 ## Children and families
 Several learners can share one device, each with their own ladder and garden, and one shared total for the home. Learners are never ranked. The children's version is its own world, not a bigger copy: each surah is a kite that climbs with every ayah, and each ayah is a bow on its tail that loosens when a review is due. It has its own two colours, its own games (the finger that reads, gathering the clouds), three listens with a bow tied each time, shorter reviews, two choices instead of three, and a page for the parents with the ayahs worth listening to.
 
