@@ -7,7 +7,7 @@ export const RATES = [1, 1.5, 2], rate = S => S.kid ? 1 : S.rate, faster = r => 
 export const ROADS = [10, 20, 30];
 export const CAP = 15, KID_CAP = 10, HEAVY = 30;
 export const today = (d = new Date()) => Math.floor((d.getTime() - d.getTimezoneOffset() * 6e4) / 864e5);
-export const fresh = () => ({ v: 1, cur: 1, goal: 1, when: '', size: 1, rate: 1, a: {}, days: {}, rev: 0, hard: 0, gems: [], feats: [], kid: false, good: 0, goodDay: 0, lately: [], heard: [], road: 20, ready: false });
+export const fresh = () => ({ v: 1, cur: 1, goal: 1, when: '', size: 1, rate: 1, a: {}, days: {}, rev: 0, hard: 0, gems: [], feats: [], kid: false, good: 0, goodDay: 0, lately: [], heard: [], past: [], trip: null, road: 20, prog: null, classic: true, ready: false });
 
 // b: how firm (index in GAPS), l: last recited, d: due. g: 2 firm, 1 hesitated, 0 forgot.
 export function grade(x, g, day) {
@@ -20,45 +20,93 @@ export const slack = (x, day) => Math.max(0, Math.min(1.5, (day - x.l) / Math.ma
 export const due = (S, day) => Object.keys(S.a).filter(k => S.a[k].d <= day).sort((p, q) => slack(S.a[q], day) - slack(S.a[p], day) || S.a[p].d - S.a[q].d);
 export const known = (S, c, Q) => Q[c].a.map((_, i) => !!S.a[`${c}:${i}`]);
 export const done = (S, c, Q) => known(S, c, Q).every(Boolean);
-export const nextNew = (S, Q, ORDER, n) => {
+export const nextNew = (S, Q, ORDER, n, skip = () => false) => {
   const out = [], from = ORDER.indexOf(S.cur);
   for (const c of [...ORDER.slice(from), ...ORDER.slice(0, from)]) {
-    known(S, c, Q).forEach((k, i) => { if (!k && out.length < n) out.push([c, i]); });
+    known(S, c, Q).forEach((k, i) => { if (!k && out.length < n && !skip(`${c}:${i}`)) out.push([c, i]); });
     if (out.length) break; // one surah at a time
   }
   return out;
 };
-export function plan(S, Q, ORDER, day, extra = false) {
-  const all = due(S, day), cap = S.kid ? KID_CAP : CAP, learnt = S.days[day]?.[0] || 0;
-  const n = extra ? 1 : all.length > HEAVY ? 0 : Math.max(0, S.goal - learnt);
+// The program: a goal, and a day to reach it by. The daily share is worked out again each day from what is left, so a missed
+// day spreads itself over the rest. It starts light: six tenths in the first week, eight in the second.
+export const AIMS = [93, 87, 78], MONTHS = [1, 3, 6, 12], FAST = 8;
+export const aimed = (ORDER, to) => ORDER.slice(0, ORDER.indexOf(to) + 1);
+export const ahead = (S, Q, ORDER, to) => aimed(ORDER, to).reduce((t, c) => t + known(S, c, Q).filter(k => !k).length, 0);
+export const fits = (S, Q, ORDER, to) => { const n = ahead(S, Q, ORDER, to); return MONTHS.filter(m => n && n / (m * 30) <= 3.5 && (n / (m * 30) >= .9 || m === 1)); };
+export const program = (to, m, day) => ({ to, m, from: day, end: day + Math.round(m * 30.44) });
+export function quota(S, Q, ORDER, day) {
+  if (!S.prog || S.kid) return S.goal; const left = ahead(S, Q, ORDER, S.prog.to), days = S.prog.end - day; if (!left) return 0;
+  const x = Math.min(FAST, (left + (S.days[day]?.[0] || 0)) / Math.max(1, days)), age = day - S.prog.from, y = x * (days < 14 ? 1 : age < 7 ? .6 : age < 14 ? .8 : 1);
+  return Math.max(1, days < 14 ? Math.ceil(y) : Math.floor(y) + ((day * .618034) % 1 < y % 1 ? 1 : 0));
+}
+// The day it ends at the fastest pace allowed, when that is later than the day chosen.
+export const late = (S, Q, ORDER, day) => !!S.prog && ahead(S, Q, ORDER, S.prog.to) > Math.max(1, S.prog.end - day) * FAST;
+// Every surah of the goal is a stage, with the day it should be complete.
+export function stages(S, Q, ORDER, day, prog = S.prog) {
+  const all = aimed(ORDER, prog.to), left = c => known(S, c, Q).filter(k => !k).length, sum = ahead(S, Q, ORDER, prog.to), days = Math.max(1, prog.end - day); let n = 0;
+  const done = all.filter(c => !left(c)), next = all.filter(left).sort((p, q) => (q === S.cur) - (p === S.cur));
+  return [...done.map(c => ({ c, day: 0 })), ...next.map(c => ({ c, day: day + Math.ceil((n += left(c)) / sum * days) }))];
+}
+// After a finished surah: the next one of the program, or else the next in line.
+export function advance(S, Q, ORDER) {
+  if (!done(S, S.cur, Q)) return; const c = (S.prog && !S.kid && aimed(ORDER, S.prog.to).find(c => !done(S, c, Q))) || nextNew(S, Q, ORDER, 1)[0]?.[0]; if (c) S.cur = c;
+}
+// way: "day" follows the program, "new" learns more, "old" revises what is known.
+export function plan(S, Q, ORDER, day, extra = false, way = 'day') {
+  const all = due(S, day), share = quota(S, Q, ORDER, day), cap = S.kid ? KID_CAP : S.prog ? Math.min(30, Math.max(CAP, share * 7)) : CAP, learnt = S.days[day]?.[0] || 0;
+  const at = k => k.split(':').map(Number), skip = k => S.heard.includes(k);
+  if (way === 'new') { const n = Math.max(3, share), w = S.heard.filter(k => !S.a[k] && at(k)[0] === S.cur).slice(0, n).map(at); return { review: [], left: 0, fresh: [...w, ...nextNew(S, Q, ORDER, n - w.length, skip).filter(f => !w.length || f[0] === S.cur)] }; }
+  if (way === 'old') return { review: [...new Set([...all, ...Object.keys(S.a).sort((p, q) => S.a[p].l - S.a[q].l || S.a[p].b - S.a[q].b)])].slice(0, 10), left: 0, fresh: [] };
+  const n = extra ? 1 : all.length > (S.prog && !S.kid ? 2 * cap : HEAVY) ? 0 : Math.max(0, share - learnt);
   // Ayahs repeated in the car are waiting to be recited from memory, so they come on top of the daily goal.
-  const wait = S.heard.filter(k => !S.a[k]).map(k => k.split(':').map(Number)), f = nextNew(S, Q, ORDER, Math.max(0, n - (extra ? 0 : wait.length))).filter(([c, i]) => !S.heard.includes(`${c}:${i}`));
-  return { review: all.slice(0, cap), left: Math.max(0, all.length - cap), fresh: [...wait, ...f] };
+  const wait = S.heard.filter(k => !S.a[k]).map(at), f = nextNew(S, Q, ORDER, Math.max(0, n - (extra ? 0 : wait.length)), skip);
+  return { review: all.slice(0, cap), left: Math.max(0, all.length - cap), fresh: [...wait.slice(0, Math.max(5, n)), ...f] };
 }
 // Car mode: what to hear and repeat, in order, for about so many minutes. The turn to repeat lasts as long as the ayah and a
 // second more. The recording itself leaves only three or four seconds, enough for short ayahs alone.
 export const TAIL = 3500;
-export const span = (Q, k) => { const [c, i] = k.split(':'); const t = Q[c].a[i].t.at(-1); return t + Math.max(TAIL, t + 1000); };
-export function drive(S, Q, ORDER, day, min) {
-  const full = min * 6e4 * rate(S), list = []; let t = 0;
+export const span = (Q, k) => { const [c, i] = k.split(':'), t = Q[c].a[i].t.at(-1); return t + Math.max(TAIL, t + 1000); };
+const tally = (S, list) => { const met = [...new Set(list)]; return { list, fresh: met.filter(k => !S.a[k] && !S.heard.includes(k)), again: met.filter(k => !S.a[k] && S.heard.includes(k)).length, old: met.filter(k => S.a[k]).length }; };
+export const BACKLOG = 10;
+export function drive(S, Q, ORDER, day, min, way = 'day') {
+  const full = min * 6e4 * rate(S), list = [], heard = S.heard.filter(k => !S.a[k]); let t = 0;
   const add = k => { if (t < full) { list.push(k); t += span(Q, k); } };
-  // New: up to five ayahs that follow each other in one surah.
-  const nu = nextNew(S, Q, ORDER, 5).filter(([, i], x, l) => i === l[0][1] + x), [c, from] = nu[0] || [], join = nu.map(([c, i]) => `${c}:${i}`);
-  // Old: those due first, then the least firm. Taken five at a time, each five in the order of the mushaf.
-  const old = [...new Set([...due(S, day), ...Object.keys(S.a).sort((p, q) => S.a[p].b - S.a[q].b || S.a[p].l - S.a[q].l)])]; let o = 0;
-  const some = () => { const at = k => { const [c, i] = k.split(':').map(Number); return ORDER.indexOf(c) * 1000 + i; }; old.slice(o, o + 5).sort((p, q) => at(p) - at(q)).forEach(add); o += 5; if (o >= old.length) o = 0; };
-  if (nu.length && old.length) do some(); while (o && t < full / 3);
+  // New ayahs begin after the last one heard, so every drive goes further. In the program, once ten are waiting to be
+  // recited from memory, those are repeated instead.
+  const got = new Set(S.heard), blocks = [];
+  if (way !== 'old' && (way === 'new' || heard.length < BACKLOG)) for (let b = way === 'new' ? Math.ceil(min / 10) : 1; b > 0; b--) {
+    const nu = nextNew(S, Q, ORDER, 5, k => got.has(k)).filter(([, i], x, l) => i === l[0][1] + x).map(([c, i]) => `${c}:${i}`); if (!nu.length) break;
+    blocks.push(nu); nu.forEach(k => got.add(k));
+  }
+  if (!blocks.length && way !== 'old' && heard.length) blocks.push(heard.slice(-5));
+  // Old: those due first, then the least firm; those heard on a recent drive wait for the others. Taken five at a time, in the order of the mushaf.
+  const turn = new Map(S.past.map((k, x) => [k, x])), rank = k => turn.get(k) ?? -1;
+  let old = way === 'new' ? [] : [...new Set([...due(S, day), ...Object.keys(S.a).sort((p, q) => S.a[p].b - S.a[q].b || S.a[p].l - S.a[q].l)])].sort((p, q) => rank(p) - rank(q)), o = 0;
+  if (!blocks.length && !old.length) return way === 'day' ? tally(S, []) : drive(S, Q, ORDER, day, min);
+  const at = k => { const [c, i] = k.split(':').map(Number); return ORDER.indexOf(c) * 1000 + i; };
+  const some = () => { old.slice(o, o + 5).sort((p, q) => at(p) - at(q)).forEach(add); o += 5; if (o >= old.length) o = 0; };
+  if (blocks.length && old.length) do some(); while (o && t < full / 3);
   // Each new ayah three times, then together with those before it.
-  const tie = from > 0 ? [`${c}:${from - 1}`] : []; join.forEach((k, x) => { add(k); add(k); add(k); if (x || tie.length) [...tie, ...join.slice(0, x + 1)].forEach(add); });
-  while (t < full) { if (old.length) some(); join.forEach(add); }
-  const met = new Set(list);
-  return { list, fresh: join.filter(k => met.has(k)), old: [...met].filter(k => S.a[k]).length };
+  for (const nu of blocks) {
+    const [c, from] = nu[0].split(':').map(Number), was = `${c}:${from - 1}`, tie = S.a[was] || got.has(was) ? [was] : [];
+    nu.forEach((k, x) => { add(k); add(k); add(k); if (x || tie.length) [...tie, ...nu.slice(0, x + 1)].forEach(add); });
+  }
+  while (t < full) { if (old.length) some(); blocks.flat().forEach(add); }
+  return tally(S, list);
+}
+// Going on from where the last drive stopped: what was left of it first, then further along. What does not fit is kept for next time.
+export function resume(S, Q, ORDER, day, min) {
+  const full = min * 6e4 * rate(S), l = S.trip.l; let t = 0, n = 0; while (n < l.length && t < full) t += span(Q, l[n++]);
+  const list = l.slice(0, n), rest = (full - t) / 6e4 / rate(S);
+  if (rest > 1) { const ks = [...new Set(l)], old = ks.filter(k => S.a[k]); list.push(...drive({ ...S, heard: [...new Set([...S.heard, ...ks.filter(k => !S.a[k])])], past: [...S.past.filter(k => !old.includes(k)), ...old] }, Q, ORDER, day, rest, S.trip.w).list); }
+  return { ...tally(S, list), tail: l.slice(n) };
 }
 // One ayah heard and repeated to its end. A known one counts as a review, once a drive; a new one waits, after three times,
 // to be recited from memory, and only then becomes learnt. The day is kept either way.
 export function repeated(S, k, times, day) {
   const d = (S.days[day] ??= [0, 0]);
-  if (S.a[k]) { if (times === 1) { S.rev++; d[1]++; } } else if (times >= 3 && !S.heard.includes(k)) S.heard.push(k);
+  if (S.a[k]) { if (times === 1) { S.rev++; d[1]++; } S.past = [...S.past.filter(x => x !== k), k]; } else if (times >= 3 && !S.heard.includes(k)) S.heard.push(k);
 }
 export const bare = s => s.replace(/[^\u0621-\u064A\u0671]/g, '').replace(/[أإآٱ]/g, 'ا');
 const shuffle = (a, r) => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -134,6 +182,10 @@ export function clean(x, Q, ORDER) {
   o.when = typeof x.when === 'string' && /^[a-z]{0,8}$/.test(x.when) ? x.when : ''; o.ready = x.ready === true;
   o.kid = x.kid === true; o.good = int(x.good, 0, 1e6, 0); o.goodDay = int(x.goodDay, 0, 99999, 0); o.feats = cleanFeats(x.feats); o.lately = (Array.isArray(x.lately) ? x.lately : []).filter(g => GAMES.includes(g)).slice(-4);
   o.road = ROADS.includes(x.road) ? x.road : 20; o.heard = ORDER.flatMap(c => Q[c].a.map((_, i) => `${c}:${i}`)).filter(k => Array.isArray(x.heard) && x.heard.includes(k) && !o.a[k]);
+  const real = k => typeof k === 'string' && /^\d+:\d+$/.test(k) && ORDER.includes(+k.split(':')[0]) && !!Q[k.split(':')[0]].a[+k.split(':')[1]], ks = (v, n) => (Array.isArray(v) ? v : []).filter(real).slice(0, n);
+  o.classic = x.classic !== false; o.past = [...new Set(ks(x.past, 2000))].filter(k => o.a[k]);
+  const l = ks(x.trip?.l, 800); if (l.length) o.trip = { w: ['day', 'new', 'old'].includes(x.trip.w) ? x.trip.w : 'day', l, t: Object.fromEntries(Object.entries(x.trip.t || {}).filter(([k, v]) => real(k) && int(v, 1, 9999, 0))) };
+  const p = x.prog; if (p && AIMS.includes(p.to) && MONTHS.includes(p.m) && int(p.from, 1, 99999, 0) && int(p.end, 1, 99999, 0) && p.end > p.from) o.prog = { to: p.to, m: p.m, from: p.from, end: p.end };
   o.gems = GEMS.map(g => g[0]).filter(k => Array.isArray(x.gems) && x.gems.includes(k));
   return o;
 }

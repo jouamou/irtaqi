@@ -72,3 +72,29 @@ test('car mode counts: day kept, one review per ayah a drive, new ayahs wait to 
   assert.deepEqual(L.plan(S, Q, ORDER, 100).fresh, [[1, 1], [1, 2]]); S.a['1:1'] = L.grade(null, 2, 100); assert.deepEqual(L.plan(S, Q, ORDER, 100).fresh, [[1, 2]]);
   assert.deepEqual(L.clean({ ...S, heard: ['1:1', '1:2', '<b>'], road: 7 }, Q, ORDER).heard, ['1:2']); assert.equal(L.clean({ road: 7 }, Q, ORDER).road, 20);
 });
+test('car mode goes on: from the same ayah, then further, never back to the beginning', () => {
+  const S = L.fresh(); let p = L.drive(S, Q, ORDER, 100, 20); assert.equal(p.fresh[0], '1:0');
+  S.trip = { w: 'day', l: p.list.slice(9), t: {} }; const r = L.resume(S, Q, ORDER, 100, 20); assert.deepEqual(r.list.slice(0, p.list.length - 9), p.list.slice(9)); assert.ok(r.list.length > p.list.length - 9); assert.ok(r.fresh.includes('1:5'), String(r.fresh));
+  const s = L.resume(S, Q, ORDER, 100, 10); assert.deepEqual([...s.list, ...s.tail], p.list.slice(9)); assert.ok(s.tail.length);
+  p.fresh.forEach(k => S.heard.push(k)); p = L.drive(S, Q, ORDER, 101, 20); assert.equal(p.fresh[0], '1:5');
+  // Known ayahs take turns from one drive to the next.
+  const T = L.fresh(); for (const c of ORDER.slice(0, 12)) Q[c].a.forEach((_, i) => T.a[`${c}:${i}`] = { b: 1, l: 90, d: 200 }); const one = L.drive(T, Q, ORDER, 100, 10, 'old').list; one.forEach(k => L.repeated(T, k, 1, 100)); const two = L.drive(T, Q, ORDER, 101, 10, 'old').list; assert.ok(!two.slice(0, 10).some(k => one.includes(k)));
+  assert.equal(L.drive(T, Q, ORDER, 100, 20, 'new').old, 0); assert.ok(L.drive(T, Q, ORDER, 100, 20, 'new').fresh.length > 5); assert.equal(L.drive(T, Q, ORDER, 100, 20, 'old').fresh.length, 0);
+  assert.equal(L.clean({ trip: { w: 'x', l: ['1:0', '<b>', '5:5'], t: { '1:0': 2, z: 1 } } }, Q, ORDER).trip.l.length, 1); assert.equal(L.clean({ trip: { l: [] } }, Q, ORDER).trip, null);
+});
+test('every way of driving gives something to hear, for any learner', () => {
+  const all = {}; for (const c of ORDER) Q[c].a.forEach((_, i) => all[`${c}:${i}`] = { b: 1, l: 90, d: 95 });
+  for (const S of [L.fresh(), { ...L.fresh(), heard: Object.keys(all) }, { ...L.fresh(), a: all }, { ...L.fresh(), heard: Q[78].a.slice(0, 12).map((_, i) => `78:${i}`) }]) for (const w of ['day', 'new', 'old']) for (const m of L.ROADS) assert.ok(L.drive(S, Q, ORDER, 100, m, w).list.length > 5);
+});
+test('the program reaches its goal by its day, starts light, and a missed week is made up', () => {
+  for (const to of L.AIMS) for (const m of L.fits(L.fresh(), Q, ORDER, to)) for (const miss of [false, true]) {
+    const S = L.fresh(); S.prog = L.program(to, m, 20000); let day = 20000, early = 0, late = 0;
+    for (; L.ahead(S, Q, ORDER, to) && day < 21000; day++) { if (miss && day > 20015 && day < 20020) continue; const p = L.plan(S, Q, ORDER, day); p.review.forEach(k => S.a[k] = L.grade(S.a[k], 2, day)); p.fresh.forEach(([c, i]) => S.a[`${c}:${i}`] = L.grade(null, 2, day)); S.days[day] = [p.fresh.length, 0]; if (day < 20007) early += p.fresh.length; else if (day >= 20014 && day < 20021) late += p.fresh.length; L.advance(S, Q, ORDER); }
+    console.log(to, m, miss ? 'missed days' : '', 'ends', day - S.prog.end, 'first week', early, 'third', late); assert.ok(process.env.LOOK || day - S.prog.end <= 0, `${to} ${m}`); if (!miss && !process.env.LOOK) assert.ok(early <= late || early <= 7);
+  }
+});
+test('stages end on the day of the goal; the choice of the day is respected', () => {
+  const S = L.fresh(); S.prog = L.program(78, 12, 100); const g = L.stages(S, Q, ORDER, 100); assert.equal(g.length, 38); assert.equal(g.at(-1).day, S.prog.end); assert.equal(g[0].c, 1);
+  Q[1].a.forEach((_, i) => S.a[`1:${i}`] = { b: 1, l: 90, d: 95 }); L.advance(S, Q, ORDER); assert.equal(S.cur, 114); const n = L.plan(S, Q, ORDER, 100, false, 'new'), o = L.plan(S, Q, ORDER, 100, false, 'old');
+  assert.equal(n.review.length, 0); assert.equal(n.fresh.length, 3); assert.equal(o.fresh.length, 0); assert.equal(o.review.length, 7); assert.ok(L.clean(S, Q, ORDER).prog.end === S.prog.end); assert.equal(L.clean({ prog: { to: 5 } }, Q, ORDER).prog, null); assert.equal(L.clean({}, Q, ORDER).classic, true);
+});

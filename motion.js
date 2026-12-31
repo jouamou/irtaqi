@@ -56,7 +56,10 @@ export const drain = (btn, ms) => ms > 0 && btn.animate([{ transform: 'scaleX(1)
 
 // Petals thrown into the air. A finger moving through them pushes them like wind. One canvas, gone when the last one lands.
 let air = null;
+// The classic way of learning has no petals.
+let quietly = false; export const quiet = v => { quietly = v; };
 export function scatter(x, y, n = 14, power = 1) {
+  if (quietly) return;
   if (calm()) return;
   if (!air) {
     const c = document.createElement('canvas'), g = c.getContext('2d'), k = Math.min(2, devicePixelRatio || 1), list = []; c.className = 'air'; c.setAttribute('aria-hidden', 'true');

@@ -31,9 +31,15 @@ The name comes from the hadith «يُقال لصاحب القرآن اقرأ و�
 - Ayah size can be changed in Settings.
 - Grown-ups can hear the recitation at 1x, 1.5x or 2x, in the sheikh's own pitch, from the button beside every play button. Children always hear the original pace.
 
+## A program with a goal, and the choice of the day
+- The goal is part of the juz or all of it, by a date. The daily share is worked out each day from what is left, starts lighter for two weeks, and a missed day spreads over the rest. Each surah is a stage with its own date.
+- On any day the home screen offers the program, something new, or revision. It returns to the program the next day.
+- Grown-ups learn the classic way: listen and repeat three times, recite from memory, join. No games, petals or celebrations. The games are one touch away, in Settings, in the program, or while learning an ayah.
+
 ## Car mode
 The car on the home screen starts 10, 20 or 30 minutes of listening and repeating, by ear alone. Start it before driving off.
-- It opens with ayahs due for review, then takes up to five new ones: each three times, then joined to those before it.
+- It goes on from the very ayah where the last drive stopped, or follows the program, or takes only new ayahs, or only known ones.
+- The program opens with ayahs due for review, then up to five new ones: each three times, then joined to those before it. The next drive starts new ayahs after the last one heard, and brings other known ones. Once ten are waiting to be recited, it repeats those.
 - The turn to repeat is as long as the ayah itself. It is made by replaying the silence recorded after each ayah, so the player never stops and is made to go on with the screen off.
 - Steering wheel, headset and lock screen buttons work: pause, next ayah, hear it again.
 - The recitation is saved on the device before leaving, so a weak signal does not matter.
