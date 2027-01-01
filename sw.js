@@ -1,5 +1,5 @@
 // App files: network first, so updates show at once. Recitation: kept on the device after the first listen.
-const C = 'irtaqi-7', A = 'irtaqi-audio', F = ['./', 'app.css', 'app.js', 'learn.js', 'motion.js', 'cheer.js', 'kite.js', 'quran.js', 'hadith.js', 'readex-ar.woff2', 'readex-la.woff2', 'amiri-quran.woff2', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
+const C = 'irtaqi-8', A = 'irtaqi-audio', F = ['./', 'app.css', 'app.js', 'learn.js', 'motion.js', 'cheer.js', 'kite.js', 'quran.js', 'hadith.js', 'readex-ar.woff2', 'readex-la.woff2', 'amiri-quran.woff2', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(C).then(c => c.addAll(F))); self.skipWaiting(); });
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x.startsWith('irtaqi-') && x !== C && x !== A).map(x => caches.delete(x)))).then(() => clients.claim())));
 async function audio(req) {

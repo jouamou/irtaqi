@@ -28,7 +28,7 @@ let toastT; function toast(m) { const t = $('#toast'); t.textContent = m; t.clas
 const at = k => k.split(':').map(Number), key = (c, i) => `${c}:${i}`, words = (c, i) => Q[c].a[i].w.split('|');
 
 /* ---------- drawing ---------- */
-const I = { car: 'M3.500 17v-4.500l2-5.500c.3-.8.900-1.200 1.700-1.200h9.600c.8 0 1.400.4 1.700 1.200l2 5.500V17zM3.500 12.500h17M5.500 17v2.500M18.500 17v2.500M7 14.800h1.500M15.500 14.800H17', pause: 'M7 5.500h3.500v13H7zM13.500 5.500H17v13h-3.500z', gear: 'M4 7h9M19 7h1M4 17h1M11 17h9M16 4.5v5M8 14.5v5', x: 'M6 6l12 12M18 6L6 18', play: 'M8 5.500v13l11-6.500z', stop: 'M7 7h10v10H7z', ladder: 'M7 3v18M17 3v18M7 7.500h10M7 12h10M7 16.500h10', sun: 'M12 3c2 3 2 5 0 7-2-2-2-4 0-7zM12 21c2-3 2-5 0-7-2 2-2 4 0 7zM3 12c3-2 5-2 7 0-2 2-4 2-7 0zM21 12c-3-2-5-2-7 0 2 2 4 2 7 0z', knot: 'M3 12h5M16 12h5M8 12a4 4 0 118 0 4 4 0 11-8 0z', down: 'M7 10l5 5 5-5', flower: 'M12 21v-9M12 12c-4 0-6-2-6-6 4 0 6 2 6 6zM12 12c4 0 6-2 6-6-4 0-6 2-6 6zM12 18c-2.500 0-4-1-4.500-3M12 18c2.500 0 4-1 4.500-3', kite: 'M12 2l6 7-6 10-6-10zM6 9h12M12 2v17M12 19c3 0 0 3 3 3', fast: 'M3 5.500v13l9-6.500zM12 5.500v13l9-6.500z', two: 'M8 20v-7M8 13c-3 0-4.500-1.700-4.500-5C6.500 8 8 9.700 8 13zM8 13c3 0 4.500-1.700 4.500-5C9.500 8 8 9.700 8 13zM17 20v-5M17 15c-2 0-3-1.200-3-3.500 2 0 3 1.200 3 3.500zM17 15c2 0 3-1.200 3-3.500-2 0-3 1.200-3 3.500z' };
+const I = { go: 'M15 5l-7 7 7 7', ok: 'M5 12.500l4.500 4.500L19 7.500', bars: 'M20 7H5M20 12H10M20 17H7', car: 'M3.500 17v-4.500l2-5.500c.3-.8.900-1.200 1.700-1.200h9.600c.8 0 1.400.4 1.700 1.200l2 5.500V17zM3.500 12.500h17M5.500 17v2.500M18.500 17v2.500M7 14.800h1.500M15.500 14.800H17', pause: 'M7 5.500h3.500v13H7zM13.500 5.500H17v13h-3.500z', gear: 'M4 7h9M19 7h1M4 17h1M11 17h9M16 4.5v5M8 14.5v5', x: 'M6 6l12 12M18 6L6 18', play: 'M8 5.500v13l11-6.500z', stop: 'M7 7h10v10H7z', ladder: 'M5.500 20.500v-9.500c0-3.500 3-6 6.500-8.500 3.500 2.500 6.500 5 6.500 8.500v9.500zM9.500 12h5M9.500 16h5', sun: 'M12 3c2 3 2 5 0 7-2-2-2-4 0-7zM12 21c2-3 2-5 0-7-2 2-2 4 0 7zM3 12c3-2 5-2 7 0-2 2-4 2-7 0zM21 12c-3-2-5-2-7 0 2 2 4 2 7 0z', knot: 'M3 12h5M16 12h5M8 12a4 4 0 118 0 4 4 0 11-8 0z', down: 'M7 10l5 5 5-5', flower: 'M12 21v-9M12 12c-4 0-6-2-6-6 4 0 6 2 6 6zM12 12c4 0 6-2 6-6-4 0-6 2-6 6zM12 18c-2.500 0-4-1-4.500-3M12 18c2.500 0 4-1 4.500-3', kite: 'M12 2l6 7-6 10-6-10zM6 9h12M12 2v17M12 19c3 0 0 3 3 3', fast: 'M3 5.500v13l9-6.500zM12 5.500v13l9-6.500z', two: 'M8 20v-7M8 13c-3 0-4.500-1.700-4.500-5C6.500 8 8 9.700 8 13zM8 13c3 0 4.500-1.700 4.500-5C9.500 8 8 9.700 8 13zM17 20v-5M17 15c-2 0-3-1.200-3-3.500 2 0 3 1.200 3 3.500zM17 15c2 0 3-1.200 3-3.500-2 0-3 1.200-3 3.500z' };
 const ic = k => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="${I[k]}"/></svg>`;
 const f1 = n => n.toFixed(1), pol = (r, a) => `${f1(r * Math.sin(a))} ${f1(-r * Math.cos(a))}`;
 // The shamsa has exactly one petal per ayah, so every surah gets its own.
@@ -43,31 +43,25 @@ function shamsa(c, fresh = [], all = false) {
 }
 const shamsaSvg = (c, cls = '', all) => `<svg class="${cls}" viewBox="-107 -107 214 214" aria-hidden="true">${shamsa(c, [], all)}</svg>`;
 
+// The arch of the app's icon. On the home screen it holds the ladder.
+const ARCH = 'M78 468V200C78 128 128 62 180 14C232 62 282 128 282 200V468Z', GATE = `<svg class="mark" viewBox="60 0 240 482" aria-hidden="true"><path d="${ARCH}"/><path class="in" d="M126 420V212C126 166 150 122 180 88C210 122 234 166 234 212V420Z"/></svg>`;
 // The ladder: a window of six rungs. A rung sags as its review gets closer.
 function scene(c, fresh = []) {
   const on = L.known(S, c, Q), n = on.length, now = on.indexOf(false);
   if (S.kid) return K.scene(on.map((got, i) => { const k = key(c, i), due = got && S.a[k].d <= day(); return { key: k, got, due, fresh: fresh.includes(i), num: ar(i + 1), label: `الآية ${ar(i + 1)}، ${got ? due ? 'عقدتها ارتخت، نراجعها' : 'محفوظة' : 'التالية'}` }; }), { c, name: Q[c].name, was: on.filter(Boolean).length - fresh.length });
   const show = Math.min(6, n);
   const mid = fresh.length ? Math.max(...fresh) : now < 0 ? n - 1 : now, from = Math.max(0, Math.min(n - show, mid - 3)), t = day();
-  const X = y => 58 + (y - 150) * .16, Y = j => 448 - (j + .5) * (250 / show);
+  const Y = j => 448 - (j + .5) * (250 / show), l = 106, r = 254;
   const rungs = Array.from({ length: show }, (_, j) => {
-    const i = from + j, y = Y(j), h = X(y), l = 180 - h, r = 180 + h, x = S.a[key(c, i)], drop = x ? 3 + 17 * L.slack(x, t) : 3, d = `M${f1(l)} ${f1(y)}Q180 ${f1(y + drop * 2)} ${f1(r)} ${f1(y)}`, nx = r + 28;
+    const i = from + j, y = Y(j), x = S.a[key(c, i)], drop = x ? 3 + 17 * L.slack(x, t) : 3, d = `M${f1(l)} ${f1(y)}Q180 ${f1(y + drop * 2)} ${f1(r)} ${f1(y)}`, nx = 318;
     const cls = x ? 'got' : i === now ? 'next' : 'wait', state = x ? (x.d <= t ? 'محفوظة، حان وقت مراجعتها' : 'محفوظة') : i === now ? 'التالية' : 'لم تُحفظ بعد';
-    return `<g class="rung ${cls}${fresh.includes(i) ? ' fresh' : ''}" role="button" tabindex="0" data-ayah="${key(c, i)}" data-l="${f1(l)}" data-r="${f1(r)}" data-y="${f1(y)}" data-drop="${f1(drop)}" aria-label="الآية ${ar(i + 1)}، ${state}"><rect class="hit" x="${f1(l)}" y="${f1(y - 18)}" width="${f1(nx - l + 20)}" height="40"/><path class="line" d="${d}" pathLength="1"/><text class="num" x="${f1(nx)}" y="${f1(y + (cls === 'next' ? 9 : 5))}">${ar(i + 1)}</text></g>`;
+    return `<g class="rung ${cls}${fresh.includes(i) ? ' fresh' : ''}" role="button" tabindex="0" data-ayah="${key(c, i)}" data-l="${f1(l)}" data-r="${f1(r)}" data-y="${f1(y)}" data-drop="${f1(drop)}" aria-label="الآية ${ar(i + 1)}، ${state}"><rect class="hit" x="${f1(l)}" y="${f1(y - 18)}" width="${f1(nx - l + 24)}" height="40"/><path class="line" d="${d}" pathLength="1"/><text class="num" x="${f1(nx)}" y="${f1(y + (cls === 'next' ? 9 : 5))}">${ar(i + 1)}</text></g>`;
   }).join('');
-  return `<svg class="scene" viewBox="0 0 360 462" role="group" aria-label="سلّم سورة ${Q[c].name}">${Array.from({ length: 9 }, (_, i) => `<circle class="halo" cx="180" cy="88" r="${96 + i * 34}" stroke-opacity="${(.2 - i * .02).toFixed(2)}"/>`).join('')}<path class="rail" d="M${180 - X(178)} 178L${180 - X(462)} 462M${180 + X(178)} 178L${180 + X(462)} 462"/><g transform="translate(180 88) scale(.84)">${shamsa(c, fresh)}</g><g class="rungs">${rungs}</g></svg>`;
+  return `<svg class="scene" viewBox="0 0 360 478" role="group" aria-label="سلّم سورة ${Q[c].name}"><path class="arch" d="${ARCH}"/><g transform="translate(180 126) scale(.4)">${shamsa(c, fresh)}</g><g class="rungs">${rungs}</g></svg>`;
 }
 
-// The garden: the stem rises with the ayahs learnt, its leaves show how firm they are, and it leans when a review is due.
-function plant(c) {
-  const on = L.known(S, c, Q), k = on.filter(Boolean).length, n = on.length, t = day(), b = L.firmness(S, c, Q);
-  if (S.kid) return K.small(c, k, n, k ? Q[c].a.filter((_, i) => S.a[key(c, i)]?.d <= t).length / k : 0);
-  if (!k) return '<svg viewBox="0 0 120 176" aria-hidden="true"><path class="earth" d="M0 166H120"/><ellipse class="seed" cx="60" cy="161" rx="4" ry="5.500"/></svg>';
-  const lean = Q[c].a.filter((_, i) => S.a[key(c, i)]?.d <= t).length / k, h = 34 + 78 * k / n, side = c % 2 ? 1 : -1, x = 60 + side * 24 * lean, y = 166 - h + 20 * lean, sc = .24 + .17 * k / n;
-  const at = u => { const v = 1 - u, cy = 166 - h * .95; return [v * v * 60 + 2 * v * u * 60 + u * u * x, v * v * 166 + 2 * v * u * cy + u * u * y]; };
-  const leaves = Array.from({ length: Math.min(6, Math.round(b)) }, (_, j) => { const [lx, ly] = at(.14 + j * .1), d = j % 2 ? 1 : -1; return `<path class="leaf" d="M${f1(lx)} ${f1(ly)}q${d * 7} -13 ${d * 19} -11q${d * -5} 11 ${d * -19} 11z"/>`; }).join('');
-  return `<svg viewBox="0 0 120 176" aria-hidden="true"><path class="earth" d="M0 166H120"/><g class="stem"><path class="stalk" d="M60 166Q60 ${f1(166 - h * .95)} ${f1(x)} ${f1(y)}"/>${leaves}<g transform="translate(${f1(x)} ${f1(y)}) rotate(${f1(side * 38 * lean)}) scale(${sc.toFixed(2)})"><circle class="behind" r="17"/>${shamsa(c)}</g></g></svg>`;
-}
+// A surah in the list: its own flower, which fills as its ayahs are learnt.
+const plant = (c, due) => S.kid ? K.small(c, L.known(S, c, Q).filter(Boolean).length, Q[c].a.length, due) : shamsaSvg(c);
 // One seed per ayah or day, laid out the way a sunflower packs its seeds.
 const seeds = n => { const c = 94 / Math.sqrt(n), d = Math.min(9, c * .44); return `<svg class="hero" viewBox="-107 -107 214 214" aria-hidden="true"><g class="turn">${Array.from({ length: n }, (_, k) => { const q = c * Math.sqrt(k + .5), a = k * 2.399963; return `<circle cx="${f1(q * Math.cos(a))}" cy="${f1(q * Math.sin(a))}" r="${f1(d)}"/>`; }).join('')}</g></svg>`; };
 // Days are rays, like a rising sun.
@@ -126,17 +120,16 @@ function dress(sky, bare) {
   body.classList.toggle('sky', sky); body.classList.toggle('bare', bare); tabs.hidden = bare;
   $('meta[name=theme-color]').content = getComputedStyle(body).getPropertyValue('--ground').trim();
 }
-const TABS = [['home', 'ladder', 'الورد'], ['suras', 'flower', 'البستان'], ['firm', 'knot', 'ثباتي']], KID_TABS = [['home', 'kite', 'طائرتي'], ['suras', 'sun', 'سمائي'], ['firm', 'knot', 'أيامي']];
+const TABS = [['home', 'ladder', 'الورد'], ['suras', 'flower', 'السور'], ['firm', 'bars', 'ثباتي']], KID_TABS = [['home', 'kite', 'طائرتي'], ['suras', 'sun', 'سمائي'], ['firm', 'knot', 'أيامي']];
 const plain = () => !S.kid && S.classic; // the classic way: listen, repeat, recite, and nothing else
 const theme = () => { M.quiet(plain()); document.documentElement.dataset.size = S.size; document.documentElement.toggleAttribute('data-kid', S.kid); };
 function bar() {
-  if (tabs.dataset.kid !== String(S.kid)) { tabs.dataset.kid = S.kid; tabs.innerHTML = `<div>${(S.kid ? KID_TABS : TABS).map(([k, i, t]) => `<button class="tab" data-tab="${k}">${ic(i)}${t}</button>`).join('')}<i></i></div>`; }
+  if (tabs.dataset.kid !== String(S.kid)) { tabs.dataset.kid = S.kid; tabs.innerHTML = `<div>${(S.kid ? KID_TABS : TABS).map(([k, i, t]) => `<button class="tab" data-tab="${k}">${ic(i)}${t}</button>`).join('')}</div>`; }
   $$('.tab', tabs).forEach(b => b.dataset.tab === tab ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
-  $('i', tabs).style.transform = `translateX(${-100 * TABS.findIndex(t => t[0] === tab)}%)`;
 }
 function render() {
   theme(); hush(); if (!S.ready) return intro(F.list.length > 1 ? 1 : 0); if (ses) return step();
-  dress(tab === 'home', false); ({ home, suras, firm })[tab]();
+  dress(S.kid && tab === 'home', false); ({ home, suras, firm })[tab]();
   bar();
 }
 tabs.onclick = e => { const b = e.target.closest('[data-tab]'); if (b) { tab = b.dataset.tab; render(); scrollTo(0, 0); } };
@@ -182,6 +175,14 @@ function mine() {
   };
   draw();
 }
+const row = (id, b, em, icon = 'go', x = '') => `<button class="row" id="${id}"${x}><span class="t"><b>${b}</b>${em ? `<small>${em}</small>` : ''}</span>${icon ? ic(icon) : ''}</button>`;
+// What to do today, and the way to the goal and to another surah.
+function choose(aim) {
+  const say = { day: 'جديد ومراجعة، بقدر هدفك', new: 'آيات جديدة فقط', old: 'ما حفظته من قبل' };
+  sheet('ماذا تريد اليوم؟', `<div class="card">${WAYS.filter(w => w[0] !== 'new' || aim).map(([k, t]) => row(`w-${k}`, t, say[k], k === way ? 'ok' : '', ` aria-pressed="${k === way}"`)).join('')}</div>${aim ? `<div class="card">${row('aim', 'هدفي', aim)}${row('sw', 'السورة', Q[S.cur].name)}</div>` : ''}`);
+  for (const [k] of WAYS) if ($(`#w-${k}`)) $(`#w-${k}`).onclick = () => leave(() => { way = k; if (k === 'new') { L.advance(S, Q, ORDER); save(); } render(); });
+  if ($('#aim')) $('#aim').onclick = mine; if ($('#sw')) $('#sw').onclick = () => another(home);
+}
 function home(end) {
   const free = !S.kid && L.total(S) > 0; if (!free) way = 'day';
   const p = L.plan(S, Q, ORDER, day(), false, way), n = p.review.length + p.fresh.length, more = L.nextNew(S, Q, ORDER, 1);
@@ -203,14 +204,16 @@ function home(end) {
     t = todo ? C.mission(day(), S.kid, Q[c].name) : `غدًا: ${tasks(tm.review.length, tm.fresh.length) || 'لا شيء مستحق'}.${f ? ` والآية الجديدة تبدأ بكلمة <span class="quran peek">${words(...f)[0]}</span>` : ''}`;
     b = todo ? `<div class="duo"><button class="btn" id="did">أنجزتها</button>${extra}</div>` : extra;
   }
-  const aim = end || S.kid ? '' : way === 'new' ? '<button class="know aim" id="sw">سورة أخرى</button>' : way === 'day' && more.length ? `<button class="know aim" id="aim">${!S.prog ? 'ضع هدفًا وموعدًا' : !L.ahead(S, Q, ORDER, S.prog.to) ? 'بلغت هدفك، اختر هدفًا جديدًا' : `${AIM[S.prog.to]}، ${date(S.prog.end)}`}</button>` : '';
-  app.innerHTML = `<div class="home"><div class="top"><button class="where" id="where" aria-label="سورة ${Q[c].name}، تفاصيل السورة"><span>${Q[c].name} <small>${!got ? count(size, AYAT) : rest && rest < 4 ? `بقيت ${count(rest, AYAT)}` : `${ar(got)} من ${ar(size)}`}</small></span></button><button class="ib" id="car" aria-label="وضع السيارة">${ic('car')}</button><button class="ib" id="fam" aria-label="المتعلّمون في هذا الجهاز">${ic('two')}</button></div>${scene(c, end?.fresh)}<section class="panel" aria-live="polite"><h2>${h}</h2><p>${t}</p>${aim}${!end && free ? `<div id="wy">${seg('ما تريده اليوم', WAYS, way)}</div>` : ''}${b}</section></div>`;
+  // One line holds every choice of the day, and opens them in a sheet.
+  const aim = !S.prog ? 'ضع هدفًا وموعدًا' : !L.ahead(S, Q, ORDER, S.prog.to) ? 'بلغت هدفك، اختر هدفًا جديدًا' : `${AIM[S.prog.to]}، ${date(S.prog.end)}`;
+  const line = end || S.kid || !(free || more.length) ? '' : row('opt', WAYS.find(w => w[0] === way)[1], way === 'day' ? (more.length ? aim : 'مراجعة تثبّت ما حفظته') : 'لهذا اليوم فقط');
+  app.innerHTML = `<div class="home"><div class="top"><button class="where" id="where" aria-label="سورة ${Q[c].name}، تفاصيل السورة"><b>سورة ${Q[c].name}</b><small>${!got ? count(size, AYAT) : rest && rest < 4 ? `بقيت ${count(rest, AYAT)}` : `${ar(got)} من ${ar(size)}`}</small></button><button class="ib" id="car" aria-label="وضع السيارة">${ic('car')}</button><button class="ib" id="fam" aria-label="المتعلّمون في هذا الجهاز">${ic('two')}</button></div>${scene(c, end?.fresh)}<section class="panel" aria-live="polite"><h2>${h}</h2><p>${t}</p>${b}</section>${line && `<div class="card">${line}</div>`}</div>`;
   $('#where').onclick = () => sura(c); $('#fam').onclick = family; $('#car').onclick = () => garage();
   const gust = S.kid && K.fly($('.scene'), k => ayahSheet(...at(k))), pluck = S.kid || M.strings($('.scene'), k => ayahSheet(...at(k)));
   if (S.kid) { if (end) setTimeout(() => { if (!$('.kite')) return; gust(); M.scatterFrom($('.kite'), 10 + 6 * end.fresh.length, .8); }, 900); }
   else if (end?.fresh.length) { M.climb($('.rungs'), 250 / Math.min(6, size)); end.fresh.forEach((i, n) => setTimeout(() => { pluck(key(c, i)); if (!n) M.scatterFrom($('.fresh .line'), 10 + 4 * end.fresh.length, .8); }, 1050 + n * 140)); }
   else if (end) Q[c].a.forEach((_, i) => setTimeout(() => pluck(key(c, i)), 250 + i * 70));
-  if ($('#wy')) pick($('#wy .chips'), v => { way = v; if (way === 'new') { L.advance(S, Q, ORDER); save(); } home(); }); if ($('#aim')) $('#aim').onclick = mine; if ($('#sw')) $('#sw').onclick = () => another(home);
+  if ($('#opt')) $('#opt').onclick = () => free ? choose(more.length && aim) : mine();
   if ($('#go')) $('#go').onclick = () => plain() ? begin(p) : still(p); if ($('#more')) $('#more').onclick = () => begin({ ...L.plan(S, Q, ORDER, day(), true), review: [] });
   if ($('#did')) $('#did').onclick = e => { M.scatterFrom(e.currentTarget, 26); buzz(); S.good++; S.goodDay = day(); save(); render(); $('.panel h2').textContent = 'تقبّل الله منك'; };
   if ($('#ok')) $('#ok').onclick = () => end.gem ? bud(end.gem) : render();
@@ -247,7 +250,7 @@ function bud(k) {
 /* ---------- learners ---------- */
 function family() {
   const all = F.list.map(m => ({ ...m, s: m.id === F.cur ? S : load(m.id) })), sum = all.reduce((t, m) => t + L.total(m.s), 0);
-  sheet('المتعلّمون', `${sum && all.length > 1 ? `<div class="mid together">${seeds(sum)}<p>معًا في هذا البيت: ${count(sum, AYAT)}</p></div>` : '<p class="soft">لكل واحد في البيت سلّمه وبستانه، على هذا الجهاز نفسه.</p>'}<div class="folk">${all.map(m => `<button class="chip" data-id="${m.id}" aria-pressed="${m.id === F.cur}">${esc(m.name || 'أنا')}<small>${m.s.ready ? count(L.total(m.s), AYAT).replace(/^٠ آية$/, 'لم يبدأ') : 'لم يبدأ'}</small></button>`).join('')}</div>
+  sheet('المتعلّمون', `${sum && all.length > 1 ? `<div class="mid together">${seeds(sum)}<p>معًا في هذا البيت: ${count(sum, AYAT)}</p></div>` : '<p class="soft">لكل واحد في البيت سلّمه وسوره، على هذا الجهاز نفسه.</p>'}<div class="folk">${all.map(m => `<button class="chip" data-id="${m.id}" aria-pressed="${m.id === F.cur}">${esc(m.name || 'أنا')}<small>${m.s.ready ? count(L.total(m.s), AYAT).replace(/^٠ آية$/, 'لم يبدأ') : 'لم يبدأ'}</small></button>`).join('')}</div>
   <div><label class="lab" for="nm">إضافة متعلّم</label><input id="nm" class="field" maxlength="20" autocomplete="off" placeholder="الاسم"><div id="kd">${seg('نوع المتعلّم', [[1, 'طفل'], [0, 'كبير']], 1)}</div></div><button class="btn" id="add">إضافة</button><p class="soft small">الأسماء تبقى في هذا الجهاز وحده.</p>${all.length > 1 ? `<div><label class="lab" for="me">اسم المتعلّم الحالي</label><input id="me" class="field" maxlength="20" autocomplete="off" value="${esc(who())}" placeholder="الاسم"></div><button class="btn plain" id="del">حذف المتعلّم الحالي</button>` : ''}`);
   let kid = true; pick($('#kd .chips'), v => { kid = v === '1'; });
   const go = id => { F.cur = id; saveF(); S = load(id); tab = 'home'; way = 'day'; dlg.close(); render(); scrollTo(0, 0); };
@@ -262,9 +265,9 @@ function family() {
 
 function suras() {
   const t = day();
-  app.innerHTML = `<div class="top"><h1>${S.kid ? 'سمائي' : 'البستان'}</h1></div><p class="soft">${S.kid ? 'كل سورة طائرة. احفظ آية لتطير، وراجع لتبقى عالية.' : 'كل سورة زهرة، وكل ورقة فيها آية. تعلو بالحفظ، وتورق بالمراجعة، وتميل حين تنتظرك.'}</p><div class="suras">${ORDER.map(c => {
-    const k = L.known(S, c, Q).filter(Boolean).length, n = Q[c].a.length, d = Q[c].a.some((_, i) => S.a[key(c, i)]?.d <= t);
-    return `<button class="sura" data-c="${c}">${plant(c)}<b>${Q[c].name}</b><small class="${d ? 'due' : ''}">${d ? 'تنتظرك' : k === n ? 'مكتملة' : k ? `${ar(k)} من ${ar(n)}` : count(n, AYAT)}</small></button>`;
+  app.innerHTML = `<div class="top"><h1>${S.kid ? 'سمائي' : 'السور'}</h1></div>${S.kid ? '<p class="soft">كل سورة طائرة. احفظ آية لتطير، وراجع لتبقى عالية.</p>' : ''}<div class="suras">${ORDER.map(c => {
+    const k = L.known(S, c, Q).filter(Boolean).length, n = Q[c].a.length, late = Q[c].a.filter((_, i) => S.a[key(c, i)]?.d <= t).length, d = late > 0;
+    return `<button class="sura" data-c="${c}">${plant(c, k ? late / k : 0)}<b>${Q[c].name}</b><small class="${d ? 'due' : ''}">${d ? 'تنتظرك' : k === n ? 'مكتملة' : k ? `${ar(k)} من ${ar(n)}` : count(n, AYAT)}</small></button>`;
   }).join('')}</div>`;
   $$('.sura').forEach(b => b.onclick = () => sura(+b.dataset.c)); const st = $$('.stem'); M.grow(st); M.sway($('.suras'), st);
 }
@@ -287,13 +290,13 @@ function days() {
 function firm() {
   if (S.kid) return days();
   const t = day(), v = Object.values(S.a), lv = [v.filter(x => x.b >= 4).length, v.filter(x => x.b >= 2 && x.b < 4).length, v.filter(x => x.b < 2).length], d = L.dayCount(S);
+  const shut = L.GEMS.filter(g => !S.gems.includes(g[0])).map(([, w, f]) => { const [h, n] = f(S, Q, ORDER); return [w, Math.min(h, n), n]; }).sort((x, y) => y[1] / y[2] - x[1] / x[2]).map(x => goal(...x));
   const wk = Array.from({ length: 7 }, (_, i) => t - 6 + i), nm = new Intl.DateTimeFormat('ar', { weekday: 'short', timeZone: 'UTC' });
   app.innerHTML = `<div class="top"><h1>ثباتي</h1><button class="ib" id="gear" aria-label="الإعدادات">${ic('gear')}</button></div>
   <div class="trio"><div><b>${zero(lv[0])}</b><span>راسخة</span></div><div><b>${zero(lv[1])}</b><span>ثابتة</span></div><div><b>${zero(lv[2])}</b><span>جديدة</span></div></div>
-  <h2>${d ? `واظبت ${count(d, DAYS_G)}` : 'لم يبدأ الورد بعد'}</h2><p class="soft small">هذا العدد لا يعود إلى الصفر إن فاتك يوم.</p><div class="week">${wk.map(x => { const nmx = nm.format(new Date(x * 864e5)); return `<div class="${x === t ? 't' : ''}"><svg viewBox="0 0 44 46" aria-hidden="true"><path class="${S.days[x] ? '' : 'none'}" d="${S.days[x] ? 'M27 4L17 42' : 'M20.500 32L18 42'}"/></svg><span aria-label="${nmx}، ${S.days[x] ? 'تم الورد' : 'لا ورد'}">${nmx.replace(/^ال/, '')}</span></div>`; }).join('')}</div>
-  ${S.good ? `<p class="soft small">وأنجزت ${count(S.good, ['مهمة واحدة', 'مهمتين', 'مهمات', 'مهمة'])} خارج التطبيق.</p>` : ''}<h2>الأقرب إليك</h2><div class="gems">${near().map(([w, h, n]) => goal(w, h, n)).join('')}</div>
-  <h2>الكنوز</h2><p class="soft small">أحاديث في فضل القرآن، تنفتح مع تقدّمك.</p>
-  <div class="gems">${[...L.GEMS].sort((a, b) => S.gems.includes(b[0]) - S.gems.includes(a[0])).map(([k, w, f]) => { const [h, n] = f(S, Q, ORDER), g = Math.min(h, n); return S.gems.includes(k) ? `<div class="gem"><b class="small soft">${w}</b><p class="q">«${esc(HADITH[k].q)}»</p><span class="soft small">${HADITH[k].src}</span></div>` : goal(w, g, n); }).join('')}</div>
+  <h2>${d ? `واظبت ${count(d, DAYS_G)}` : 'لم يبدأ الورد بعد'}</h2><div class="card pad"><div class="week">${wk.map(x => { const nmx = nm.format(new Date(x * 864e5)); return `<div class="${x === t ? 't' : ''}"><i class="dot${S.days[x] ? ' on' : ''}"></i><span aria-label="${nmx}، ${S.days[x] ? 'تم الورد' : 'لا ورد'}">${nmx.replace(/^ال/, '')}</span></div>`; }).join('')}</div>
+  <p class="soft small">لا يعود العدد إلى الصفر إن فاتك يوم.${S.good ? ` وأنجزت ${count(S.good, ['مهمة واحدة', 'مهمتين', 'مهمات', 'مهمة'])} خارج التطبيق.` : ''}</p></div><h2>الأقرب إليك</h2><div class="card gems">${near().map(([w, h, n]) => goal(w, h, n)).join('')}</div>
+  <h2>الكنوز</h2><div class="card gems">${L.GEMS.filter(g => S.gems.includes(g[0])).map(([k, w]) => `<div class="gem"><b class="small soft">${w}</b><p class="q">«${esc(HADITH[k].q)}»</p><span class="soft small">${HADITH[k].src}</span></div>`).join('')}${shut.slice(0, 2).join('')}${shut.length > 2 ? `<details class="gem"><summary>${count(shut.length - 2, ['كنز آخر', 'كنزان آخران', 'كنوز أخرى', 'كنزًا آخر'])}</summary>${shut.slice(2).join('')}</details>` : ''}</div>
   <p class="note">الأجر عند الله وحده. ما تراه هنا علامات تعين على المداومة، لا أكثر.</p>`;
   $('#gear').onclick = settings;
 }
@@ -320,7 +323,7 @@ function sura(c) {
 // Known before: marked as learnt, with first reviews spread over the coming days.
 function had(list) { let n = 0; for (const c of list) Q[c].a.forEach((_, i) => { S.a[key(c, i)] ??= { b: 1, l: day() - 1, d: day() + Math.floor(n++ / 6) }; }); if (L.done(S, S.cur, Q)) { const x = L.nextNew(S, Q, ORDER, 1)[0]; if (x) S.cur = x[0]; } }
 
-const seg = (name, list, v) => `<div class="chips" role="group" aria-label="${name}">${list.map(([k, t]) => `<button class="chip" data-v="${k}" aria-pressed="${String(k) === String(v)}">${t}</button>`).join('')}</div>`;
+const seg = (name, list, v) => `<div class="chips${list.length < 5 && list.map(x => String(x[1]).replace(/<[^>]+>/g, '')).join('').length < 30 ? ' seg' : ''}" role="group" aria-label="${name}">${list.map(([k, t]) => `<button class="chip" data-v="${k}" aria-pressed="${String(k) === String(v)}">${t}</button>`).join('')}</div>`;
 const pick = (box, fn) => box.onclick = e => { const b = e.target.closest('.chip'); if (!b) return; $$('.chip', box).forEach(x => x.setAttribute('aria-pressed', x === b)); fn(b.dataset.v); };
 const SIZES = [[1, 'عادي'], [2, 'كبير'], [3, 'أكبر']];
 const GOALS = [[1, 'آية'], [2, 'آيتان'], [3, 'ثلاث آيات']];
@@ -347,13 +350,13 @@ function intro(n) {
   if (aims.length) { if (!aims.includes(pt)) pt = aims.at(-1); if (pm && !fit().includes(pm)) pm = fit().at(-1); }
   const goalText = () => aims.length && pm ? `${WHEN[pw]}، نحو ${count(per(), AYAT)} في اليوم، وأتمّ ${pt === 78 ? 'جزء عمّ' : `ما ${AIM[pt]}`} في ${date(L.program(pt, pm, day()).end, { month: 'long', year: 'numeric' })}.` : `${WHEN[pw]}، سأحفظ ${count(pg, AYAT_G)} وأراجع ما سبق.`;
   app.innerHTML = `<div class="intro">${[
-    () => `<svg class="mark" viewBox="-107 -107 214 214" aria-hidden="true">${shamsa(94, [], true)}</svg><div class="fill"></div><h1 class="name">ارتقِ</h1><p>حفظ جزء عمّ آيةً آية، في دقائق كل يوم. كل آية تحفظها درجة في السلّم، وكل سورة شمسة تكتمل بآياتها.</p><div class="fill"></div><div class="duo"><button class="btn" id="nx">البداية</button><button class="btn alt" id="kid">البداية لطفل</button></div><button class="btn plain" id="in">فتح نسخة محفوظة</button>`,
+    () => `${GATE}<div class="fill"></div><h1 class="name">ارتقِ</h1><p>حفظ جزء عمّ آيةً آية، في دقائق كل يوم.</p><div class="fill"></div><div class="duo"><button class="btn" id="nx">البداية</button><button class="btn alt" id="kid">البداية لطفل</button></div><button class="btn plain" id="in">فتح نسخة محفوظة</button>`,
     () => `<div class="fill"></div><h1>${who() ? `أهلًا ${esc(who())}، ما` : 'ما'} الذي تحفظه الآن؟</h1><p>لن تبدأ من الصفر. ما تختاره يدخل في المراجعة مباشرة.</p><div class="fill"></div><div class="panel"><div class="scroll chips" id="pre">${ORDER.map(c => `<button class="chip" data-c="${c}" aria-pressed="${pre.has(c)}">${Q[c].name}</button>`).join('')}</div></div><button class="btn" id="nx">${pre.size ? 'التالي' : 'لا شيء بعد'}</button>${F.list.length > 1 ? '<button class="btn plain" id="who">المتعلّمون</button>' : ''}`,
     () => `<div class="fill"></div><h1>متى يكون وردك؟</h1><p>ربط الورد بصلاة ثابتة يجعل تذكّره أسهل.</p><div class="fill"></div><div class="panel"><div id="w">${seg('موعد الورد', Object.entries(WHEN), pw)}</div>${aims.length ? `<br><p class="lab">الهدف</p><div id="to">${seg('الهدف', aims.map(a => [a, AIM[a]]), pt)}</div><br><p class="lab">المدة</p><div id="mo">${seg('المدة', [...fit().map(x => [x, TERM[x]]), [0, 'بلا موعد']], pm)}</div>` : `<br><p class="lab">الجديد كل يوم</p><div id="g">${seg('الجديد كل يوم', GOALS, pg)}</div>`}<p class="vow" id="vow" aria-live="polite">${goalText()}</p></div><button class="btn" id="nx">${pre.size && !S.kid ? 'التالي' : 'إلى السلّم'}</button>`,
     () => `<div class="fill"></div><h1>بم تبدأ اليوم؟</h1><p>لك أن تختار كل يوم من الشاشة الأولى.</p><div class="fill"></div><button class="btn" data-way="day">البرنامج: جديد ومراجعة</button><button class="btn alt" data-way="new">سورة جديدة</button><button class="btn alt" data-way="old">مراجعة ما أحفظه</button>`,
   ][n]()}</div>`;
   scrollTo(0, 0);
-  if (n === 0) M.bloom($$('.mark .petal'));
+  if (n === 0) M.rise($$('.mark path'), 160);
   if (n === 0) { $('#in').onclick = () => file.click(); $('#kid').onclick = () => { S.kid = true; S.size = 2; theme(); pw = 'maghrib'; intro(1); }; }
   if ($('#who')) $('#who').onclick = family;
   if (n === 1) $('#pre').onclick = e => { const b = e.target.closest('.chip'); if (!b) return; const c = +b.dataset.c, on = !pre.has(c); on ? pre.add(c) : pre.delete(c); b.setAttribute('aria-pressed', on); $('#nx').textContent = pre.size ? 'التالي' : 'لا شيء بعد'; };
@@ -427,7 +430,7 @@ function finish() {
   end.gem = L.nextGem(S, Q, ORDER); if (end.gem) S.gems.push(end.gem);
   const hit = C.reached(S), f = { ayahs: hit.ayahs && L.total(S), days: hit.days && L.dayCount(S), sura: end.full ? ses.c : 0, juz: end.full && L.surahs(S, Q, ORDER) === ORDER.length }; C.mark(S);
   L.advance(S, Q, ORDER); way = 'day';
-  save(); ses = null; tab = 'home'; render(); const show = () => { dress(true, false); home(end); };
+  save(); ses = null; tab = 'home'; render(); const show = () => { dress(S.kid, false); home(end); };
   if (!plain() && (f.sura || f.ayahs || f.days)) feast(f, show); else show();
 }
 function frame(title, sub, stage, act) {

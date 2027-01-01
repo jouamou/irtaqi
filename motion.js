@@ -69,7 +69,7 @@ export function scatter(x, y, n = 14, power = 1) {
     addEventListener('pointermove', wind, { passive: true });
     const me = air = { list, c };
     const tick = now => {
-      const dt = Math.min(.032, (now - last) / 1000); last = now; g.setTransform(k, 0, 0, k, 0, 0); g.clearRect(0, 0, innerWidth, innerHeight); g.fillStyle = getComputedStyle(document.body).getPropertyValue('--ink').trim();
+      const dt = Math.min(.032, (now - last) / 1000); last = now; g.setTransform(k, 0, 0, k, 0, 0); g.clearRect(0, 0, innerWidth, innerHeight); g.fillStyle = getComputedStyle(document.body).getPropertyValue('--act').trim();
       for (let i = list.length; i--;) {
         const p = list[i]; p.t += dt; p.vy += 260 * dt; const drag = Math.exp(-2.1 * dt); p.vx *= drag; p.vy *= drag;
         p.x += (p.vx + Math.sin(p.t * p.w + p.a) * 34) * dt; p.y += p.vy * dt; p.a += p.s * dt;

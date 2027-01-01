@@ -4,7 +4,7 @@ Memorise Juz Amma one ayah at a time, in Arabic, a few minutes a day. Same spiri
 
 **Open it:** https://jouamou.github.io/irtaqi/
 
-The name comes from the hadith «يُقال لصاحب القرآن اقرأ وارتقِ ورتّل» (Abu Dawud 1464, Tirmidhi 2914): recite and ascend. Each ayah is a rung on a rope ladder. Each surah has a shamsa, the illuminated rosette of old mushafs, with exactly one petal per ayah.
+The name comes from the hadith «يُقال لصاحب القرآن اقرأ وارتقِ ورتّل» (Abu Dawud 1464, Tirmidhi 2914): recite and ascend. Each ayah is a rung on a ladder that stands in the arch of the app's icon. Each surah has a shamsa, the illuminated rosette of old mushafs, with exactly one petal per ayah.
 
 ## How it teaches
 | In the app | Idea behind it |
@@ -23,9 +23,10 @@ The name comes from the hadith «يُقال لصاحب القرآن اقرأ و�
 | Days kept never go back to zero | Steadiness without guilt |
 
 ## Look and motion
-- Two colours only, a deep green and a pale green. Everything else is one fading into the other, so full strength always marks what matters now.
+- The same calm look as Hilal, Hsab and Himma: a pale ground, white rounded cards, one green taken from the icon and its lighter tint. The full green always marks what matters now. Dark mode follows the device.
+- One main button per screen. On the home screen, the choice of the day, the goal and the surah wait behind a single line.
 - Motion answers a touch or shows a change: rungs tremble like strings when stroked, words light up with the recitation, the chosen word travels to its place, veils lift under a sweeping finger, the ladder moves down a rung as you climb. The device's reduced motion setting is respected.
-- The garden: every surah is a flower. The stem rises with the ayahs learnt, the leaves show how firm they are, and it leans when a review is due.
+- The surahs: each one is a flower on its own card. Its petals fill as the ayahs are learnt, and the card says when a review is due.
 - Celebrations are kept for real marks: a finished surah, 10, 25, 50 ayahs, 3, 7, 14 days. Petals can be thrown and pushed by hand, and are cleared before the next ayah is read.
 - The daily wird opens with a held button: stop, intend, begin.
 - Ayah size can be changed in Settings.
@@ -46,7 +47,7 @@ The car on the home screen starts 10, 20 or 30 minutes of listening and repeatin
 - It keeps the day and counts reviews, and so counts towards the marks and treasures. Hearing is not memorising: new ayahs wait in the wird, and join the ladder once recited from memory.
 
 ## Children and families
-Several learners can share one device, each with their own ladder and garden, and one shared total for the home. Learners are never ranked. The children's version is its own world, not a bigger copy: each surah is a kite that climbs with every ayah, and each ayah is a bow on its tail that loosens when a review is due. It has its own two colours, its own games (the finger that reads, gathering the clouds), three listens with a bow tied each time, shorter reviews, two choices instead of three, and a page for the parents with the ayahs worth listening to.
+Several learners can share one device, each with their own ladder and surahs, and one shared total for the home. Learners are never ranked. The children's version is its own world, not a bigger copy: each surah is a kite that climbs with every ayah, and each ayah is a bow on its tail that loosens when a review is due. It has its own two colours, its own games (the finger that reads, gathering the clouds), three listens with a bow tied each time, shorter reviews, two choices instead of three, and a page for the parents with the ayahs worth listening to.
 
 ## Rewards and adab
 - Rewards are petals, rungs, flowers and sourced hadiths. Praise is for effort. No points, no ranking, no chance-based prizes. The app says plainly that reward is with Allah alone.
